@@ -1,0 +1,3122 @@
+<!DOCTYPE html>
+<html lang="es-419">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>El Desafío del Tasador — Inferencia Estadística en Valuación Inmobiliaria</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Nocturne base palette */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-xl: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.06);
+      --brass-glow: radial-gradient(circle at 85% 10%, rgba(223, 170, 91, 0.10), transparent 48%);
+      --stage-ambient: radial-gradient(ellipse at 50% 0%, rgba(23, 36, 60, 0.85) 0%, rgba(10, 16, 29, 0.96) 70%);
+      --stage-beam-cool: rgba(124, 196, 232, 0.16);
+      --stage-beam-gold: rgba(223, 170, 91, 0.28);
+      --stage-beam-error: rgba(242, 116, 116, 0.16);
+      --stage-beam-clear: rgba(10, 16, 29, 0);
+      --stage-glow-gold: 0 0 28px rgba(223, 170, 91, 0.26);
+      --stage-glow-mint: 0 0 28px rgba(82, 209, 156, 0.28);
+      --stage-glow-error: 0 0 24px rgba(242, 116, 116, 0.26);
+      --stage-dim-bg: rgba(6, 10, 19, 0.62);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--positive) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+
+      /* 3. Shared tokens */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: #dfaa5b;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.08rem + 0.55vw, 1.625rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1.025rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 240ms;
+      --dur-long: 450ms;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      background-color: var(--background);
+      background-image: var(--stage-ambient);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      position: static !important;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* Stage Spotlights Layer */
+    .stage-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      transition: opacity var(--dur-long) var(--ease-out);
+    }
+
+    .spotlights-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .beam-stop-start {
+      stop-color: var(--stage-beam-cool);
+      transition: stop-color var(--dur-long) var(--ease-out);
+    }
+
+    .beam-stop-end {
+      stop-color: var(--stage-beam-clear);
+    }
+
+    .stage-celebrate .beam-stop-start {
+      stop-color: var(--stage-beam-gold);
+    }
+
+    .stage-error .beam-stop-start {
+      stop-color: var(--stage-beam-error);
+    }
+
+    .stage-error .stage-backdrop {
+      opacity: 0.32;
+    }
+
+    .spotlight-cone {
+      transform-box: fill-box;
+      will-change: transform;
+    }
+
+    .cone-left-1 {
+      transform-origin: 18% 0%;
+      animation: sweep-left-1 11s var(--ease-in-out) infinite alternate;
+    }
+
+    .cone-left-2 {
+      transform-origin: 34% 0%;
+      animation: sweep-left-2 14s var(--ease-in-out) infinite alternate;
+    }
+
+    .cone-right-1 {
+      transform-origin: 66% 0%;
+      animation: sweep-right-1 13s var(--ease-in-out) infinite alternate;
+    }
+
+    .cone-right-2 {
+      transform-origin: 82% 0%;
+      animation: sweep-right-2 10s var(--ease-in-out) infinite alternate;
+    }
+
+    .floor-arc {
+      stroke: var(--outline-variant);
+      fill: none;
+      opacity: 0.45;
+      transition: stroke var(--dur-long) var(--ease-out), opacity var(--dur-long) var(--ease-out);
+    }
+
+    .stage-celebrate .floor-arc {
+      stroke: var(--primary);
+      opacity: 0.65;
+    }
+
+    @keyframes sweep-left-1 {
+      0% { transform: rotate(-7deg); }
+      100% { transform: rotate(8deg); }
+    }
+
+    @keyframes sweep-left-2 {
+      0% { transform: rotate(6deg); }
+      100% { transform: rotate(-8deg); }
+    }
+
+    @keyframes sweep-right-1 {
+      0% { transform: rotate(-6deg); }
+      100% { transform: rotate(9deg); }
+    }
+
+    @keyframes sweep-right-2 {
+      0% { transform: rotate(7deg); }
+      100% { transform: rotate(-7deg); }
+    }
+
+    @keyframes stage-shake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-8px); }
+      36% { transform: translateX(7px); }
+      54% { transform: translateX(-5px); }
+      72% { transform: translateX(4px); }
+      90% { transform: translateX(-2px); }
+    }
+
+    .shake-active {
+      animation: stage-shake 420ms var(--ease-out);
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Main Layout */
+    .stage-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+      min-height: 100vh;
+      align-content: start;
+    }
+
+    .stage-shell * {
+      min-width: 0;
+    }
+
+    /* Top Show Header & Scoreboard */
+    .show-header {
+      background: var(--surface-container-low);
+      background-image: var(--brass-glow);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .brand-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .show-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .show-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    .scoreboard-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .counter-pill {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      min-width: 132px;
+      transition: box-shadow var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+
+    .stage-celebrate .counter-pill.score-pill {
+      border-color: var(--primary);
+      box-shadow: var(--stage-glow-gold);
+    }
+
+    .counter-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .counter-value {
+      font-family: var(--font-label);
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .counter-value.sky {
+      color: var(--tertiary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-lg);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible,
+    .option-btn:focus-visible,
+    .lifeline-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      padding: var(--space-md) var(--space-xl);
+      font-size: 0.85rem;
+      box-shadow: var(--stage-glow-gold);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+
+    .btn-icon {
+      padding: var(--space-sm);
+      min-width: 44px;
+    }
+
+    .btn-danger-armed {
+      background: var(--error-tint);
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    /* Views */
+    .view-hidden {
+      display: none !important;
+    }
+
+    /* Welcome Lobby */
+    .lobby-panel {
+      background: var(--surface-container);
+      background-image: var(--brass-glow);
+      border: var(--hairline-strong);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-xl);
+    }
+
+    .lobby-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+
+    .lobby-heading {
+      font-family: var(--font-headline);
+      font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
+      font-weight: 500;
+      line-height: 1.12;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+
+    .lobby-heading em {
+      color: var(--primary);
+      font-style: italic;
+    }
+
+    .lobby-copy {
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+      margin: 0 0 var(--space-lg) 0;
+    }
+
+    .lobby-stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .stat-badge {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-badge strong {
+      font-family: var(--font-label);
+      color: var(--primary);
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-badge span {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+    }
+
+    .lobby-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .levels-preview {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .levels-preview-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .level-preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+
+    .level-preview-row strong {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+
+    .level-preview-row span {
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    .level-preview-pts {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Active Game Grid */
+    .game-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Question Stage Column */
+    .stage-main {
+      container-type: inline-size;
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .stage-telemetry-bar {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .question-meta {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .level-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    .question-progress-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    .prize-chip {
+      background: var(--brass-tint);
+      border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+      color: var(--primary);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Circular 20s Timer */
+    .timer-block {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .timer-ring-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .timer-svg {
+      width: 68px;
+      height: 68px;
+      transform: rotate(-90deg);
+    }
+
+    .timer-track {
+      fill: var(--background);
+      stroke: var(--outline-variant);
+      stroke-width: 5;
+    }
+
+    .timer-progress {
+      fill: none;
+      stroke: var(--tertiary);
+      stroke-width: 5;
+      stroke-linecap: round;
+      transition: stroke var(--dur-short) var(--ease-out);
+    }
+
+    .timer-progress.warn {
+      stroke: var(--primary);
+    }
+
+    .timer-progress.urgent {
+      stroke: var(--error);
+    }
+
+    .timer-number {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-size: 1.35rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .timer-number.urgent {
+      color: var(--error);
+    }
+
+    /* Lifelines Row */
+    .lifelines-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .lifelines-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .lifelines-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .lifeline-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 45%, transparent);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  opacity var(--dur-short) var(--ease-out);
+    }
+
+    .lifeline-btn:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tertiary) 22%, transparent);
+      border-color: var(--tertiary);
+    }
+
+    .lifeline-btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    /* Question Card */
+    .question-card {
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+      position: relative;
+      transition: border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .stage-celebrate .question-card {
+      border-color: var(--primary);
+      box-shadow: var(--stage-glow-gold);
+    }
+
+    .stage-error .question-card {
+      border-color: var(--error);
+      box-shadow: var(--stage-glow-error);
+    }
+
+    .question-text {
+      font-family: var(--font-body);
+      font-size: clamp(1.0625rem, 0.98rem + 0.45vw, 1.28rem);
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    /* Hint Callout */
+    .hint-box {
+      background: var(--sky-tint);
+      border-left: 3px solid var(--tertiary);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .hint-box-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .hint-box p {
+      margin: 0;
+      font-size: 0.925rem;
+      color: var(--on-surface);
+    }
+
+    /* Answer Options Grid (TV Show Faceted Lozenge Style) */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    @container (max-width: 560px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      width: 100%;
+      min-height: 64px;
+      padding: var(--space-md);
+      text-align: left;
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      color: var(--on-surface);
+      font-size: 0.95rem;
+      line-height: 1.42;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  opacity var(--dur-short) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+      box-shadow: var(--stage-glow-gold);
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--rounded);
+      background: var(--surface-container-high);
+      border: 1px solid var(--outline);
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .option-text {
+      flex: 1;
+    }
+
+    .option-btn.eliminated {
+      opacity: 0.2;
+      pointer-events: none;
+      border-style: dashed;
+    }
+
+    .option-btn.correct {
+      background: var(--mint-tint);
+      border-color: var(--positive);
+      box-shadow: var(--stage-glow-mint);
+      color: var(--on-surface);
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--positive);
+      border-color: var(--positive);
+      color: var(--on-primary);
+    }
+
+    .option-btn.wrong {
+      background: var(--error-tint);
+      border-color: var(--error);
+      box-shadow: var(--stage-glow-error);
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--error);
+      border-color: var(--error);
+      color: var(--on-error);
+    }
+
+    .option-btn:disabled:not(.correct):not(.wrong):not(.eliminated) {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    /* Immediate Feedback & Source Quote Box */
+    .feedback-panel {
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      border: 1px solid var(--outline);
+      background: var(--surface-container-low);
+    }
+
+    .feedback-panel.is-correct {
+      border-color: var(--positive);
+      background: color-mix(in srgb, var(--positive) 10%, var(--surface-container-low));
+    }
+
+    .feedback-panel.is-wrong {
+      border-color: var(--error);
+      background: color-mix(in srgb, var(--error) 10%, var(--surface-container-low));
+    }
+
+    .feedback-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .feedback-status {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+
+    .feedback-panel.is-correct .feedback-status {
+      color: var(--positive);
+    }
+
+    .feedback-panel.is-wrong .feedback-status {
+      color: var(--error);
+    }
+
+    .feedback-points {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .feedback-explanation {
+      margin: 0;
+      color: var(--on-surface);
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .feedback-source-cite {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    .feedback-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Prize / Level Ladder Rail */
+    .ladder-rail {
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .ladder-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+
+    .ladder-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .ladder-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .ladder-tier {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      transition: border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .ladder-tier.is-active {
+      border-color: var(--primary);
+      background: var(--primary-container);
+      box-shadow: var(--stage-glow-gold);
+    }
+
+    .ladder-tier.is-passed {
+      border-color: var(--positive);
+      background: color-mix(in srgb, var(--positive) 9%, var(--background));
+    }
+
+    .ladder-tier-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .ladder-tier-name {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+
+    .ladder-tier.is-active .ladder-tier-name {
+      color: var(--primary);
+    }
+
+    .ladder-tier.is-passed .ladder-tier-name {
+      color: var(--positive);
+    }
+
+    .ladder-tier-pts {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    .ladder-tier-sub {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ladder-dots {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .ladder-dot {
+      height: 6px;
+      border-radius: var(--rounded-full);
+      background: var(--outline-variant);
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+
+    .ladder-dot.current {
+      background: var(--primary);
+    }
+
+    .ladder-dot.correct {
+      background: var(--positive);
+    }
+
+    .ladder-dot.wrong {
+      background: var(--error);
+    }
+
+    /* Mobile compact ladder summary */
+    .mobile-ladder-strip {
+      display: none;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      gap: var(--space-xs);
+    }
+
+    /* Final Results Screen */
+    .results-panel {
+      background: var(--surface-container);
+      background-image: var(--brass-glow);
+      border: var(--hairline-strong);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-xl);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-xl);
+    }
+
+    .results-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-lg);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+    }
+
+    .results-title {
+      font-family: var(--font-headline);
+      font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.5rem);
+      font-weight: 500;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    .results-rank {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .results-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-card {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-val {
+      font-family: var(--font-label);
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    .kpi-val.mint { color: var(--positive); }
+    .kpi-val.sky { color: var(--tertiary); }
+
+    .breakdown-section {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .section-subhead {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      margin: 0;
+    }
+
+    .level-breakdown-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .breakdown-row {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .breakdown-bar-track {
+      height: 10px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+
+    .breakdown-bar-fill {
+      height: 100%;
+      background: var(--positive);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    .breakdown-bar-fill.partial {
+      background: var(--primary);
+    }
+
+    .breakdown-bar-fill.low {
+      background: var(--error);
+    }
+
+    .breakdown-score {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+
+    /* Review Accordion / List */
+    .review-list {
+      display: grid;
+      gap: var(--space-sm);
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: var(--space-xs);
+    }
+
+    .review-item {
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 3px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .review-item.ok {
+      border-left-color: var(--positive);
+    }
+
+    .review-item.fail {
+      border-left-color: var(--error);
+    }
+
+    .review-q-head {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .review-q-text {
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .review-ans {
+      font-size: 0.875rem;
+      color: var(--positive);
+      margin: 0;
+    }
+
+    .review-cite {
+      font-size: 0.825rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .results-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      justify-content: flex-end;
+    }
+
+    .source-footer {
+      text-align: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      padding: var(--space-md) 0 var(--space-lg);
+      border-top: var(--hairline);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 900px) {
+      .lobby-hero {
+        grid-template-columns: 1fr;
+      }
+
+      .game-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ladder-rail {
+        display: none;
+      }
+
+      .mobile-ladder-strip {
+        display: grid;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .stage-shell {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+
+      .show-header {
+        padding: var(--space-md);
+      }
+
+      .lobby-panel,
+      .question-card,
+      .results-panel {
+        padding: var(--space-md);
+      }
+
+      .counter-pill {
+        min-width: 110px;
+        padding: var(--space-xs) var(--space-sm);
+      }
+
+      .breakdown-row {
+        grid-template-columns: 1fr;
+        gap: var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sweeping Stage Spotlights SVG Backdrop -->
+  <div class="stage-backdrop" aria-hidden="true">
+    <svg class="spotlights-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="beamGradA" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" class="beam-stop-start" />
+          <stop offset="100%" class="beam-stop-end" />
+        </linearGradient>
+        <linearGradient id="beamGradB" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" class="beam-stop-start" />
+          <stop offset="92%" class="beam-stop-end" />
+        </linearGradient>
+      </defs>
+
+      <!-- Volumetric sweeping spotlights -->
+      <polygon class="spotlight-cone cone-left-1" points="220,-40 300,-40 580,920 40,920" fill="url(#beamGradA)" />
+      <polygon class="spotlight-cone cone-left-2" points="460,-40 530,-40 820,920 340,920" fill="url(#beamGradB)" />
+      <polygon class="spotlight-cone cone-right-1" points="910,-40 980,-40 1120,920 620,920" fill="url(#beamGradB)" />
+      <polygon class="spotlight-cone cone-right-2" points="1140,-40 1220,-40 1410,920 860,920" fill="url(#beamGradA)" />
+
+      <!-- Studio floor architectural rings -->
+      <ellipse class="floor-arc" cx="720" cy="860" rx="620" ry="110" stroke-width="1.2" />
+      <ellipse class="floor-arc" cx="720" cy="860" rx="440" ry="72" stroke-width="1" />
+    </svg>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main id="stage-shell" class="stage-shell">
+    <!-- Top Show Header & Digital Scoreboard -->
+    <header class="show-header">
+      <div class="brand-block">
+        <div class="brand-kicker">
+          <i data-lucide="sparkles" aria-hidden="true"></i>
+          <span>Concurso de Valuación Inmobiliaria · Serie Estadística</span>
+        </div>
+        <h1 class="show-title">El Desafío del <em>Tasador</em></h1>
+      </div>
+
+      <div class="scoreboard-cluster">
+        <div class="counter-pill score-pill" aria-live="polite">
+          <span class="counter-label">Puntaje Total</span>
+          <span id="score-display" class="counter-value">0 PTS</span>
+        </div>
+        <div class="counter-pill">
+          <span class="counter-label">Nivel · Pregunta</span>
+          <span id="level-q-display" class="counter-value sky">N1 · 0/20</span>
+        </div>
+        <div class="header-actions">
+          <button id="sound-toggle-btn" class="btn btn-icon" type="button" onclick="toggleSound()" aria-label="Activar o silenciar sonido" title="Sonido del plató">
+            <i id="sound-icon" data-lucide="volume-2" aria-hidden="true"></i>
+          </button>
+          <button id="reset-game-btn" class="btn" type="button" onclick="handleResetClick(this)">
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            <span>Reiniciar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- LOBBY / START VIEW -->
+    <section id="view-lobby" class="lobby-panel" aria-labelledby="lobby-heading">
+      <div class="lobby-hero">
+        <div>
+          <h2 id="lobby-heading" class="lobby-heading">
+            Domina la <em>Inferencia Estadística</em> aplicada al mercado inmobiliario
+          </h2>
+          <p class="lobby-copy">
+            Pon a prueba tu criterio técnico como ingeniero tasador bajo las luces del plató. Recorre 5 niveles de complejidad creciente —desde la ecuación muestral y el método MCO hasta las pruebas de Jarque-Bera, Breusch-Pagan-Godfrey, multicolinealidad y los grados de fundamentación y precisión de la norma ABNT NBR 14653-2.
+          </p>
+
+          <div class="lobby-stats-row">
+            <div class="stat-badge">
+              <strong>20 Preguntas</strong>
+              <span>5 niveles · 4 por nivel</span>
+            </div>
+            <div class="stat-badge">
+              <strong>20 Segundos</strong>
+              <span>Reloj por pregunta</span>
+            </div>
+            <div class="stat-badge">
+              <strong>2 Comodines</strong>
+              <span>50/50 y Pista de fuentes</span>
+            </div>
+            <div class="stat-badge">
+              <strong>1.000.000 PTS</strong>
+              <span>Meta máxima del plató</span>
+            </div>
+          </div>
+
+          <div id="lobby-record-note" class="lobby-copy view-hidden"></div>
+
+          <div class="lobby-cta-group">
+            <button id="start-btn" class="btn btn-primary" type="button" onclick="startNewGame()">
+              <i data-lucide="play" aria-hidden="true"></i>
+              <span>Comenzar Concurso</span>
+            </button>
+            <button id="resume-btn" class="btn view-hidden" type="button" onclick="resumeSavedGame()">
+              <i data-lucide="fast-forward" aria-hidden="true"></i>
+              <span>Continuar Partida Guardada</span>
+            </button>
+          </div>
+        </div>
+
+        <aside class="levels-preview" aria-label="Escalera de los 5 niveles">
+          <p class="levels-preview-title">Escalera de Niveles y Puntos</p>
+          <div class="level-preview-row">
+            <div>
+              <strong>Nivel 5</strong> · <span>Multicolinealidad, Intervalos y Normativa</span>
+            </div>
+            <span class="level-preview-pts">Hasta 1.000.000</span>
+          </div>
+          <div class="level-preview-row">
+            <div>
+              <strong>Nivel 4</strong> · <span>Diagnóstico de Supuestos Básicos</span>
+            </div>
+            <span class="level-preview-pts">Hasta 450.000</span>
+          </div>
+          <div class="level-preview-row">
+            <div>
+              <strong>Nivel 3</strong> · <span>Significancia, Linealidad y Ajuste</span>
+            </div>
+            <span class="level-preview-pts">Hasta 175.000</span>
+          </div>
+          <div class="level-preview-row">
+            <div>
+              <strong>Nivel 2</strong> · <span>Variables, MCO y Micronumerosidad</span>
+            </div>
+            <span class="level-preview-pts">Hasta 50.000</span>
+          </div>
+          <div class="level-preview-row">
+            <div>
+              <strong>Nivel 1</strong> · <span>Fundamentos y Nomenclatura</span>
+            </div>
+            <span class="level-preview-pts">Hasta 10.000</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ACTIVE GAME VIEW -->
+    <section id="view-game" class="game-grid view-hidden" aria-label="Escenario del concurso">
+      <div class="stage-main">
+        <!-- Mobile compact ladder progress -->
+        <div id="mobile-ladder-strip" class="mobile-ladder-strip" aria-label="Progreso compacto de niveles">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span id="mobile-level-label" class="counter-label">Nivel 1 de 5</span>
+            <span id="mobile-level-pts" class="counter-label" style="color: var(--primary);">Meta: 10.000 PTS</span>
+          </div>
+          <div id="mobile-dots-row" class="ladder-dots"></div>
+        </div>
+
+        <!-- Telemetry & 20s Circular Clock -->
+        <div class="stage-telemetry-bar">
+          <div class="question-meta">
+            <span id="current-level-tag" class="level-tag">Nivel 1 · Fundamentos y Nomenclatura</span>
+            <div class="question-progress-line">
+              <span id="question-number-label">Pregunta 1 de 20</span>
+              <span id="question-prize-chip" class="prize-chip">+1.000 PTS</span>
+            </div>
+          </div>
+
+          <div class="timer-block" aria-live="polite">
+            <div style="text-align: right;">
+              <div class="counter-label">Tiempo</div>
+              <div id="timer-status-text" class="counter-label" style="color: var(--tertiary);">En juego</div>
+            </div>
+            <div class="timer-ring-wrap" role="timer" aria-label="Temporizador de 20 segundos">
+              <svg class="timer-svg" viewBox="0 0 68 68" aria-hidden="true">
+                <circle class="timer-track" cx="34" cy="34" r="28" />
+                <circle id="timer-arc" class="timer-progress" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="0" />
+              </svg>
+              <span id="timer-seconds" class="timer-number">20</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lifelines Bar -->
+        <div class="lifelines-bar">
+          <span class="lifelines-label">Comodines disponibles (1 uso por partida)</span>
+          <div class="lifelines-buttons">
+            <button id="lifeline-5050" class="lifeline-btn" type="button" onclick="useLifeline5050()">
+              <i data-lucide="split" aria-hidden="true"></i>
+              <span>50 / 50</span>
+            </button>
+            <button id="lifeline-hint" class="lifeline-btn" type="button" onclick="useLifelineHint()">
+              <i data-lucide="book-open-check" aria-hidden="true"></i>
+              <span>Pista de las Fuentes</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <article id="question-card" class="question-card">
+          <h2 id="question-text" class="question-text">Cargando pregunta…</h2>
+
+          <!-- Source Hint Panel (shown when lifeline used) -->
+          <div id="hint-box" class="hint-box view-hidden" role="note">
+            <div class="hint-box-title">
+              <i data-lucide="lightbulb" aria-hidden="true"></i>
+              <span>Pista extraída de las fuentes</span>
+            </div>
+            <p id="hint-text"></p>
+          </div>
+
+          <!-- 4 Options -->
+          <div id="options-grid" class="options-grid" role="group" aria-label="Opciones de respuesta">
+            <button id="opt-0" class="option-btn" type="button" onclick="selectAnswer(0)">
+              <span class="option-letter">A</span>
+              <span id="opt-text-0" class="option-text"></span>
+            </button>
+            <button id="opt-1" class="option-btn" type="button" onclick="selectAnswer(1)">
+              <span class="option-letter">B</span>
+              <span id="opt-text-1" class="option-text"></span>
+            </button>
+            <button id="opt-2" class="option-btn" type="button" onclick="selectAnswer(2)">
+              <span class="option-letter">C</span>
+              <span id="opt-text-2" class="option-text"></span>
+            </button>
+            <button id="opt-3" class="option-btn" type="button" onclick="selectAnswer(3)">
+              <span class="option-letter">D</span>
+              <span id="opt-text-3" class="option-text"></span>
+            </button>
+          </div>
+
+          <!-- Immediate Feedback Panel -->
+          <div id="feedback-panel" class="feedback-panel view-hidden" aria-live="polite">
+            <div class="feedback-header">
+              <span id="feedback-status" class="feedback-status"></span>
+              <span id="feedback-points" class="feedback-points"></span>
+            </div>
+            <p id="feedback-explanation" class="feedback-explanation"></p>
+            <div id="feedback-source-cite" class="feedback-source-cite"></div>
+            <div class="feedback-actions">
+              <button id="next-question-btn" class="btn btn-primary" type="button" onclick="nextQuestion()">
+                <span>Siguiente Pregunta</span>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Prize & Level Ladder Rail (Desktop) -->
+      <aside class="ladder-rail" aria-label="Escalera de premios y progreso">
+        <div class="ladder-header">
+          <h3 class="ladder-title">Escalera de Niveles</h3>
+          <span id="ladder-progress-badge" class="counter-label">0 / 5</span>
+        </div>
+        <ol id="ladder-list" class="ladder-list"></ol>
+      </aside>
+    </section>
+
+    <!-- FINAL RESULTS VIEW -->
+    <section id="view-results" class="results-panel view-hidden" aria-labelledby="results-title">
+      <div class="results-hero">
+        <div>
+          <p id="results-rank" class="results-rank">Rango Alcanzado</p>
+          <h2 id="results-title" class="results-title">Resultados del Concurso</h2>
+        </div>
+        <div class="results-actions">
+          <button class="btn" type="button" onclick="exportResultsReport()">
+            <i data-lucide="download" aria-hidden="true"></i>
+            <span>Exportar Resumen (.txt)</span>
+          </button>
+          <button class="btn btn-primary" type="button" onclick="startNewGame()">
+            <i data-lucide="rotate-cw" aria-hidden="true"></i>
+            <span>Jugar Otra Partida</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="results-kpis">
+        <div class="kpi-card">
+          <span class="kpi-label">Puntaje Total Acumulado</span>
+          <span id="res-total-score" class="kpi-val">0 PTS</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Nivel Máximo Superado</span>
+          <span id="res-max-level" class="kpi-val sky">Nivel 0 / 5</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Precisión Global</span>
+          <span id="res-accuracy" class="kpi-val mint">0 / 20 (0%)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Comodines Utilizados</span>
+          <span id="res-lifelines" class="kpi-val sky">0 / 2</span>
+        </div>
+      </div>
+
+      <div class="breakdown-section">
+        <h3 class="section-subhead">Desglose de Desempeño por Nivel</h3>
+        <div id="level-breakdown-list" class="level-breakdown-list"></div>
+      </div>
+
+      <div class="breakdown-section">
+        <h3 class="section-subhead">Bitácora de Preguntas y Citas de las Fuentes</h3>
+        <div id="review-list" class="review-list"></div>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      Fuentes del cuaderno: Serie «Estadístipsicos» y «La Voz del Tasador» (Mundo Valor · Miguel Camacaro Ediciones), Appraisers Reading Club y norma ABNT NBR 14653-1 y 2.
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. DATA: 5 LEVELS, 20 QUESTIONS STRICTLY GROUNDED IN SOURCE TRANSCRIPTS
+    // =========================================================================
+    const LEVELS = [
+      {
+        level: 1,
+        name: `Fundamentos y Nomenclatura`,
+        targetPts: 10000
+      },
+      {
+        level: 2,
+        name: `Variables, MCO y Micronumerosidad`,
+        targetPts: 50000
+      },
+      {
+        level: 3,
+        name: `Significancia, Linealidad y Ajuste`,
+        targetPts: 175000
+      },
+      {
+        level: 4,
+        name: `Diagnóstico de Supuestos Básicos`,
+        targetPts: 450000
+      },
+      {
+        level: 5,
+        name: `Multicolinealidad, Intervalos y Normativa`,
+        targetPts: 1000000
+      }
+    ];
+
+    const QUESTIONS = [
+      // --- NIVEL 1 ---
+      {
+        id: 1,
+        level: 1,
+        points: 1000,
+        question: `Según la serie sobre econometría aplicada a los avalúos inmobiliarios, ¿cuál es la finalidad principal de utilizar la estadística inferencial y el modelado econométrico?`,
+        options: [
+          `Sustituir la inspección física del inmueble exclusivamente por registros catastrales históricos.`,
+          `Modelar los precios y atributos de inmuebles comparables observados en el mercado para estimar el valor de mercado del inmueble tasable.`,
+          `Reemplazar el método comparativo directo de datos de mercado por el método del costo nuevo de reproducción.`,
+          `Establecer un valor fiscal fijo mediante ecuaciones deterministas sin incorporar término de error aleatorio.`
+        ],
+        correctIndex: 1,
+        hint: `La econometría parte de las características observadas de comparables reales para inferir el comportamiento de un bien tasable mediante una función estocástica.`,
+        explanation: `En los avalúos inmobiliarios, la econometría emplea la estadística inferencial para modelar los precios y atributos (intrínsecos y extrínsecos) de los inmuebles comparables observados en el mercado inmobiliario con el objetivo de estimar el valor de mercado del inmueble tasable.`,
+        source: `Fuente: Video «1 De la Econometría y el Modelo de Regresión Lineal (MRL)» — Mundo Valor.`
+      },
+      {
+        id: 2,
+        level: 1,
+        points: 2000,
+        question: `Al presentar la ecuación de un Modelo de Regresión Lineal en un informe técnico de avalúo, ¿por qué se utilizan letras españolas minúsculas (y<sub>i</sub> = b<sub>0</sub> + b<sub>1</sub>x<sub>i</sub> + e<sub>i</sub>) en lugar de letras griegas (β<sub>0</sub>, β<sub>1</sub>, ε<sub>i</sub>)?`,
+        options: [
+          `Porque las letras griegas solo se reservan para el método del costo y las españolas para el método de la renta.`,
+          `Porque las letras españolas indican que la variable explicada ya fue transformada mediante logaritmo neperiano.`,
+          `Porque la ecuación calculada corresponde a la muestra levantada del mercado, dada la casi imposibilidad de recopilar todos los datos de la población.`,
+          `Porque las letras griegas identifican variables cualitativas dicotómicas y las españolas variables cuantitativas continuas.`
+        ],
+        correctIndex: 2,
+        hint: `Diferenciar parámetros poblacionales de estadísticos muestrales permite al revisor del informe técnico identificar el alcance de los resultados.`,
+        explanation: `La nomenclatura con letras griegas (β<sub>0</sub>, β<sub>1</sub>, ε<sub>i</sub>) identifica los parámetros y errores de toda la población, mientras que las letras españolas minúsculas (b<sub>0</sub>, b<sub>1</sub>, e<sub>i</sub>) representan los estimadores y residuos obtenidos de la muestra, que es la que generalmente se modela en un avalúo.`,
+        source: `Fuente: Videos «4 Sobre los grados de libertad» y «10 De la normalidad Parte I» — Mundo Valor.`
+      },
+      {
+        id: 3,
+        level: 1,
+        points: 3000,
+        question: `En la investigación del mercado inmobiliario para conformar una base mixta de datos, ¿por qué se incorporan ofertas publicadas junto con operaciones de compraventa registradas?`,
+        options: [
+          `Porque los registros públicos suelen ser pretéritos (ex post facto), opacos o subestimados, mientras que las ofertas reflejan mejor la dinámica actual de precios.`,
+          `Porque los avalúos hipotecarios prohíben el uso de registros públicos cuando existen más de cinco variables explicativas.`,
+          `Porque las ofertas publicadas ya vienen libres de observaciones atípicas y garantizan automáticamente la normalidad de los residuos.`,
+          `Porque al usar exclusivamente ofertas se elimina la necesidad de verificar las características físicas en sitio.`
+        ],
+        correctIndex: 0,
+        hint: `Las bases registrales presentan desactualización, alto costo de recolección y posible subestimación de precios; las páginas especializadas aportan evidencia vigente.`,
+        explanation: `Una base mixta integra operaciones de compraventa registradas y ofertas publicadas porque los registros son pretéritos, opacos y con frecuencia subestimados (por razones fiscales), mientras que las ofertas actuales aportan información oportuna y detallada para explicar el comportamiento vigente del mercado.`,
+        source: `Fuente: Videos «Primera Parte: Mitos y realidades de la Inferencia Estadística (Mito 9)» y «El avalúo inmobiliario usando SisDEA».`
+      },
+      {
+        id: 4,
+        level: 1,
+        points: 4000,
+        question: `Según la bibliografía técnica en cuatro idiomas citada en la serie «Mitos y realidades», ¿cuál es el término correcto para denominar el tratamiento científico o por factores de los datos muestrales respecto al inmueble tasable?`,
+        options: [
+          `Extrapolación lineal controlada.`,
+          `Heterocedasticidad muestral.`,
+          `Micronumerosidad equilibrada.`,
+          `Homogenización.`
+        ],
+        correctIndex: 3,
+        hint: `Aunque coloquialmente se escucha hablar de «homologación», los textos técnicos de estadística y tasación coinciden en un término específico derivado de hacer homogénea la muestra.`,
+        explanation: `Frente al uso informal de «homologación», la realidad documentada en textos de estadística y valuación —así como en la norma ABNT NBR 14653-2— es que el término correcto para el tratamiento de los precios de los comparables respecto al bien tasable es «homogenización».`,
+        source: `Fuente: Video «Primera Parte: Mitos y realidades de la Inferencia Estadística (Mito 3)» — Mundo Valor.`
+      },
+
+      // --- NIVEL 2 ---
+      {
+        id: 5,
+        level: 2,
+        points: 5000,
+        question: `¿Qué magnitud minimiza exactamente el método de los Mínimos Cuadrados Ordinarios (MCO) para obtener los estimadores b<sub>0</sub>, b<sub>1</sub>, …, b<sub>k</sub> de la regresión muestral?`,
+        options: [
+          `La suma de los valores absolutos de la variación explicada dividida entre el número de observaciones.`,
+          `La suma de las diferencias elevadas al cuadrado entre los valores observados y los estimados: ∑ (y<sub>i</sub> − ŷ<sub>i</sub>)².`,
+          `El cociente entre la sumatoria de cuadrados de la regresión (SCR) y la sumatoria de cuadrados total (SCT).`,
+          `La varianza total de las variables explicativas para reducir el determinante de la matriz (XᵀX) a cero.`
+        ],
+        correctIndex: 1,
+        hint: `El procedimiento deriva e iguala a cero respecto a b<sub>0</sub> y b<sub>1</sub> la sumatoria de los residuos al cuadrado, es decir, la variación no explicada.`,
+        explanation: `El método MCO estima los parámetros minimizando la sumatoria de los cuadrados de las diferencias entre los precios observados (y<sub>i</sub>) y los precios estimados por la ecuación de regresión (ŷ<sub>i</sub>), que equivale a minimizar la variación no explicada ∑ e<sub>i</sub>².`,
+        source: `Fuente: Videos «3 Cálculo de los estimadores usando MCO» y «13 De la multicolinealidad Parte I» — Mundo Valor.`
+      },
+      {
+        id: 6,
+        level: 2,
+        points: 8000,
+        question: `Cuando los estimadores calculados por MCO cumplen con los supuestos básicos del Teorema de Gauss-Markov reciben la denominación BLUE (o MELI en español). ¿Qué propiedades garantizan?`,
+        options: [
+          `Son lineales, insesgados, eficientes (varianza mínima) y consistentes.`,
+          `Son sesgados de varianza máxima para absorber automáticamente los puntos atípicos.`,
+          `Garantizan un coeficiente R² igual a 1 sin necesidad de pruebas de hipótesis ni revisión de residuos.`,
+          `Permiten la extrapolación ilimitada de atributos fuera del rango de la muestra manteniendo el Grado 3.`
+        ],
+        correctIndex: 0,
+        hint: `Las siglas en inglés corresponden a Best Linear Unbiased Estimator (Mejor Estimador Lineal Insesgado).`,
+        explanation: `Bajo el Teorema de Gauss-Markov, el cumplimiento de los supuestos básicos asegura que los estimadores MCO sean MELI/BLUE: lineales, insesgados (su esperanza matemática coincide con el parámetro poblacional), eficientes (varianza mínima) y consistentes (convergen al parámetro al crecer la muestra).`,
+        source: `Fuente: Videos «1 De la Econometría», «12 De la homocedasticidad» y «15 De los errores de especificación».`
+      },
+      {
+        id: 7,
+        level: 2,
+        points: 12000,
+        question: `Para evitar la micronumerosidad y cumplir con el ítem 2 de la Tabla 1 de la norma ABNT NBR 14653-2, si un modelo incluye k = 5 variables independientes, ¿cuál es el número mínimo de datos de mercado (n) exigido para alcanzar el Grado de Fundamentación 3 mediante la fórmula 6 × (k + 1)?`,
+        options: [
+          `24 datos de mercado.`,
+          `30 datos de mercado.`,
+          `32 datos de mercado.`,
+          `36 datos de mercado.`
+        ],
+        correctIndex: 3,
+        hint: `Sustituye k = 5 en la expresión n ≥ 6 × (k + 1) establecida por la norma para el mayor grado de fundamentación.`,
+        explanation: `La norma ABNT NBR 14653-2 establece para el Grado de Fundamentación 3 una cantidad mínima de datos efectivamente utilizados igual a 6 × (k + 1). Con k = 5 variables explicativas, se requieren al menos 6 × (5 + 1) = 36 datos de mercado.`,
+        source: `Fuente: Video «7 Del supuesto básico sobre la micronumerosidad en los MRL» — Mundo Valor.`
+      },
+      {
+        id: 8,
+        level: 2,
+        points: 15000,
+        question: `Al preparar el tratamiento de una muestra representativa del mercado inmobiliario para comprobar la capacidad de generalización del modelo econométrico, ¿qué partición porcentual recomienda el expositor?`,
+        options: [
+          `50 % de los datos para estimar la regresión auxiliar y 50 % para calcular el intervalo de confianza.`,
+          `90 % para el modelo de regresión y 10 % exclusivamente para pruebas gráficas de dispersión.`,
+          `75 % de la muestra para estimar el modelo y 25 % reservado para la validación del modelo.`,
+          `80 % proveniente de registros públicos y 20 % de ofertas sin validación previa.`
+        ],
+        correctIndex: 2,
+        hint: `Antes de determinar el modelo definitivo de regresión, se aparta una cuarta parte de la muestra para poner a prueba su capacidad predictiva.`,
+        explanation: `Para verificar que el modelo tenga poder de generalización más allá de los datos con los que fue ajustado, se recomienda utilizar el 75 % de la muestra representativa para construir el modelo econométrico y reservar el 25 % restante para validar sus resultados.`,
+        source: `Fuente: Videos «De la importancia de la base de datos en los avalúos inmobiliarios» y «Primera Parte: Mitos y realidades (Mito 6)».`
+      },
+
+      // --- NIVEL 3 ---
+      {
+        id: 9,
+        level: 3,
+        points: 20000,
+        question: `En la prueba de hipótesis de significancia individual de cada regresor (H<sub>0</sub>: β<sub>j</sub> = 0), ¿cuál es el nivel de significancia α máximo admitido (suma de las dos colas) según el ítem 5 de la Tabla 1 de la norma NBR 14653-2 para los Grados 3, 2 y 1?`,
+        options: [
+          `1 % para Grado 3, 2 % para Grado 2 y 5 % para Grado 1.`,
+          `10 % para Grado 3, 20 % para Grado 2 y 30 % para Grado 1.`,
+          `5 % para Grado 3, 10 % para Grado 2 y 15 % para Grado 1.`,
+          `30 % para Grado 3, 40 % para Grado 2 y 50 % para Grado 1.`
+        ],
+        correctIndex: 1,
+        hint: `Para las variables individuales (prueba t bilateral), la norma contempla una tolerancia mayor que en la prueba F global, partiendo del 10 % en el grado más exigente.`,
+        explanation: `El ítem 5 de la Tabla 1 de la NBR 14653-2 fija como nivel de significancia α máximo (suma de ambas colas) para rechazar H<sub>0</sub> en cada regresor: 10 % para Grado 3, 20 % para Grado 2 y 30 % para Grado 1.`,
+        source: `Fuente: Video «8 De la prueba de significancia del parámetro en un MRL» — Mundo Valor.`
+      },
+      {
+        id: 10,
+        level: 3,
+        points: 25000,
+        question: `¿Qué prueba estadística evalúa la significancia global conjunta del modelo de regresión (ítem 6 de la Tabla 1 de la NBR 14653-2) y cuáles son los valores máximos de α permitidos para los Grados 3, 2 y 1?`,
+        options: [
+          `Prueba unilateral F de Snedecor, con α máximo de 1 % (Grado 3), 2 % (Grado 2) y 5 % (Grado 1).`,
+          `Prueba bilateral t de Student, con α máximo de 10 % (Grado 3), 20 % (Grado 2) y 30 % (Grado 1).`,
+          `Prueba de Jarque-Bera con distribución χ² de 2 grados de libertad al 5 % fijo.`,
+          `Prueba de Breusch-Pagan-Godfrey con α máximo de 5 %, 10 % y 15 %.`
+        ],
+        correctIndex: 0,
+        hint: `Es una prueba unilateral de una sola cola asociada a la tabla ANOVA que contrasta si al menos una variable explica la variación de los precios.`,
+        explanation: `La significancia global se evalúa mediante la prueba unilateral F de Snedecor. En el ítem 6 de la Tabla 1 de la NBR 14653-2, el nivel de significancia α máximo admitido es del 1 % para el Grado 3, 2 % para el Grado 2 y 5 % para el Grado 1.`,
+        source: `Fuente: Video «9 De la prueba de significancia global del MRL» — Mundo Valor.`
+      },
+      {
+        id: 11,
+        level: 3,
+        points: 35000,
+        question: `Al comparar dos modelos de regresión lineal múltiple con distinta cantidad de variables explicativas o de observaciones, ¿por qué no basta con mirar el R² sino que debe evaluarse el R² ajustado junto con la desviación estándar del modelo?`,
+        options: [
+          `Porque el R² simple siempre es menor que el R² ajustado cuando se incorporan variables dicotómicas.`,
+          `Porque la desviación estándar del modelo sustituye automáticamente las pruebas de normalidad y homocedasticidad.`,
+          `Porque el R² ajustado corrige por sí solo cualquier problema de multicolinealidad o puntos influyentes.`,
+          `Porque el R² ajustado incorpora el número de variables explicativas y los grados de libertad, permitiendo comparar con rigor el poder explicativo y el menor error típico.`
+        ],
+        correctIndex: 3,
+        hint: `Agregar variables nunca disminuye el R² ordinario; el R² ajustado pondera por los grados de libertad y se acompaña de un menor error estándar de estimación.`,
+        explanation: `Tal como se expone en los Mitos 25 y 26, el R² ajustado toma en cuenta los grados de libertad (n − k − 1) y el número de variables explicativas, por lo que es indispensable para comparar modelos diferentes; además, el modelo seleccionado debe exhibir una menor desviación estándar (menor error).`,
+        source: `Fuente: Video «Tercera parte: Mitos y realidades de la inferencia estadística (Mitos 25 y 26)».`
+      },
+      {
+        id: 12,
+        level: 3,
+        points: 45000,
+        question: `Cuando se aplica una transformación con logaritmo neperiano (ln) a la variable explicada en un modelo de regresión inmobiliaria, ¿qué ventaja analítica aporta la ecuación de estimación multiplicativa resultante?`,
+        options: [
+          `Convierte la ecuación en no lineal en los parámetros, obligando a descartar el método MCO.`,
+          `Permite extrapolar sin restricciones fuera del rango muestral sin ampliar los intervalos de confianza.`,
+          `Evita puntos máximos o mínimos artificiales y permite interpretar las variaciones bajo ceteris paribus como elasticidades del valor inmobiliario.`,
+          `Elimina la necesidad de comprobar la distribución de los residuos en el Anexo A de la norma.`
+        ],
+        correctIndex: 2,
+        hint: `La transformación logarítmica de la variable precio unitario o total conserva la linealidad en los parámetros y facilita medir cambios porcentuales ante variaciones unitarias de los atributos.`,
+        explanation: `Las ecuaciones multiplicativas derivadas de transformar la variable respuesta con logaritmo neperiano mantienen la linealidad en los parámetros, evitan puntos máximos o mínimos indeseados y permiten calcular directamente las elasticidades del valor del inmueble bajo la condición ceteris paribus.`,
+        source: `Fuente: Videos «15 De los errores de especificación», «De los puntos importantes en un MRLM» y «Del MRLM».`
+      },
+
+      // --- NIVEL 4 ---
+      {
+        id: 13,
+        level: 4,
+        points: 55000,
+        question: `En la descomposición gráfica y en la tabla ANOVA entre precios observados (y<sub>i</sub>), estimados (ŷ<sub>i</sub>) y promedio muestral (ȳ), ¿qué representa exactamente la «variación no explicada» (y<sub>i</sub> − ŷ<sub>i</sub>)?`,
+        options: [
+          `La sumatoria de cuadrados de la regresión (SCR), que mide la variación capturada por el modelo.`,
+          `Los residuos o errores (e<sub>i</sub>), cuya distribución y varianza se evalúan para comprobar la normalidad y la homocedasticidad.`,
+          `La variación total (y<sub>i</sub> − ȳ) dividida entre los k grados de libertad de la regresión.`,
+          `El sesgo de extrapolación cuando la variable independiente supera el máximo muestral.`
+        ],
+        correctIndex: 1,
+        hint: `Variación Total (y<sub>i</sub> − ȳ) = Variación Explicada (ŷ<sub>i</sub> − ȳ) + Variación No Explicada.`,
+        explanation: `La diferencia entre el precio observado y el precio estimado por la recta de regresión (y<sub>i</sub> − ŷ<sub>i</sub>) constituye la variación no explicada o residuos del modelo (base del SCE), sobre la cual se ejecutan las pruebas de normalidad y homocedasticidad.`,
+        source: `Fuente: Videos «10 De la normalidad Parte I» y «12 De la homocedasticidad» — Mundo Valor.`
+      },
+      {
+        id: 14,
+        level: 4,
+        points: 65000,
+        question: `Al aplicar la prueba numérica de Jarque-Bera (JB = n · [A<sub>SF</sub>² / 6 + C<sub>F</sub>² / 24]) con α = 5 % y χ² crítico = 5,991 (gl = 2), se obtiene JB = 15,44 y valor p = 0,00044. ¿Cuál es la decisión estadística correcta?`,
+        options: [
+          `Se rechaza la hipótesis nula H<sub>0</sub>; por tanto, la distribución de los errores no se aproxima a una distribución normal.`,
+          `No se rechaza la hipótesis nula H<sub>0</sub>, confirmando que los errores son simétricos y mesocúrticos.`,
+          `Se concluye que existe homocedasticidad perfecta en los errores aunque la asimetría sea positiva.`,
+          `Se acepta el modelo para pronóstico inmediato porque el valor p es inferior al nivel de significancia α.`
+        ],
+        correctIndex: 0,
+        hint: `La regla de decisión para no rechazar H<sub>0</sub> (normalidad) exige que JB calculado sea menor que 5,991 y el valor p sea mayor que 0,05.`,
+        explanation: `En el ejemplo numérico de la Parte II sobre normalidad, al obtener JB = 15,44 > 5,991 (y valor p = 0,00044 < 0,05), se rechaza H<sub>0</sub>: los errores no siguen una distribución normal, lo que obliga a revisar observaciones atípicas (outliers) y transformar escalas hasta lograr JB < 5,991.`,
+        source: `Fuente: Video «11 De la normalidad de la distribución de frecuencias de los errores Parte II» — Mundo Valor.`
+      },
+      {
+        id: 15,
+        level: 4,
+        points: 75000,
+        question: `De acuerdo con el punto A.2.1.2 del Anexo A de la norma NBR 14653-2, ¿con qué porcentajes teóricos de la distribución normal estándar se comparan las frecuencias relativas de los residuos estandarizados en los intervalos [-1; 1], [-1,64; 1,64] y [-1,96; 1,96]?`,
+        options: [
+          `75 %, 89 % y 94 %, derivados de la desigualdad de Chebyshev.`,
+          `50 %, 80 % y 99 %, asociados al Grado de Precisión de la Tabla 5.`,
+          `68,2 %, 95,4 % y 99,7 %, propios exclusivamente de ±1σ, ±2σ y ±3σ.`,
+          `68 %, 90 % y 95 %, respectivamente.`
+        ],
+        correctIndex: 3,
+        hint: `Observa los valores críticos z = 1, 1,64 y 1,96 en una curva normal estándar bilateral.`,
+        explanation: `El punto A.2.1.2 (c) de la norma NBR 14653-2 establece comparar la proporción de residuos estandarizados dentro de [-1; 1], [-1,64; 1,64] y [-1,96; 1,96] frente a las probabilidades teóricas de la normal estándar: 68 %, 90 % y 95 % (complementando siempre con pruebas gráficas y numéricas).`,
+        source: `Fuente: Video «11 De la normalidad Parte II» — Mundo Valor.`
+      },
+      {
+        id: 16,
+        level: 4,
+        points: 80000,
+        question: `En la prueba de Breusch-Pagan-Godfrey (BPG) para contrastar la homocedasticidad de los errores, ¿cómo se calcula el estadístico de prueba Θ a partir de la regresión auxiliar de p<sub>i</sub> = e<sub>i</sub>² / σ̂² y qué distribución sigue?`,
+        options: [
+          `Θ = n · R²<sub>aux</sub>, siguiendo una distribución F de Snedecor con k y n − k − 1 grados de libertad.`,
+          `Θ = SCE / (n − k − 1), siguiendo una distribución t de Student bilateral.`,
+          `Θ = ½ SCR<sub>aux</sub>, siguiendo una distribución χ² con m − 1 grados de libertad (siendo m el número de variables de la auxiliar incluyendo el intercepto).`,
+          `Θ = 1 / (1 − R<sub>j</sub>²), correspondiente al Factor de Inflación de Varianza.`
+        ],
+        correctIndex: 2,
+        hint: `El estadístico BPG toma exactamente la mitad de la Sumatoria de Cuadrados de la Regresión (SCR) extraída de la tabla ANOVA del modelo auxiliar.`,
+        explanation: `En la prueba BPG, se regresa p<sub>i</sub> = e<sub>i</sub>² / σ̂² sobre las variables explicativas (m parámetros con el intercepto) y se calcula Θ = ½ SCR<sub>aux</sub>, contrastándolo contra χ²<sub>α, m−1</sub>. Si Θ es menor que el valor crítico y p > α, no se rechaza H<sub>0</sub> y hay homocedasticidad.`,
+        source: `Fuente: Video «12 De la homocedasticidad en los errores del modelo de regresión lineal» — Mundo Valor.`
+      },
+
+      // --- NIVEL 5 ---
+      {
+        id: 17,
+        level: 5,
+        points: 100000,
+        question: `Respecto a la multicolinealidad cuasi perfecta (de alto grado) en un MRLM y su detección bajo la norma NBR 14653-2, ¿cuál afirmación es técnicamente correcta?`,
+        options: [
+          `La matriz (XᵀX) tiene determinante nulo y no puede invertirse, imposibilitando por completo calcular estimadores MCO.`,
+          `Los estimadores MCO siguen siendo insesgados, pero exhiben varianzas altas, intervalos amplios y posible inversión de signos; además, coeficientes bajos (< 0,80) en la matriz de correlación pueden ocultar multicolinealidad, requiriendo regresiones auxiliares.`,
+          `Los estimadores pierden su consistencia pero disminuyen artificialmente su desviación estándar, reduciendo la amplitud del intervalo de confianza.`,
+          `La norma prohíbe de manera absoluta usar el modelo aunque el inmueble tasable siga exactamente los mismos estándares estructurales de la muestra.`
+        ],
+        correctIndex: 1,
+        hint: `Distingue entre multicolinealidad perfecta y cuasi perfecta, y recuerda la recomendación del punto A.2.1.5.2 sobre correlaciones bivariadas versus regresiones auxiliares.`,
+        explanation: `En multicolinealidad cuasi perfecta la matriz (XᵀX) es invertible y los estimadores MCO mantienen insesgamiento y consistencia, pero con varianzas elevadas, signos invertidos e intervalos amplios. Como la matriz de correlaciones simples (orden cero) puede tener valores < 0,80 y aun así existir colinealidad grupal, la NBR 14653-2 recomienda verificarla mediante regresiones auxiliares (FIV).`,
+        source: `Fuente: Videos «13 y 14 De la multicolinealidad» y «Tercera parte: Mitos y realidades (Mitos 19 y 20)».`
+      },
+      {
+        id: 18,
+        level: 5,
+        points: 125000,
+        question: `En la estimación por intervalo según la norma ABNT NBR 14653-2 y las ecuaciones de desviación estándar alrededor de x<sub>0</sub>, ¿qué distingue al Intervalo de Confianza (IC) del Intervalo de Predicción (IP)?`,
+        options: [
+          `El IC estima el valor medio poblacional (objetivo: valor de mercado) con √(1/n + …), mientras el IP estima valores individuales (objetivo: precios) incorporando 1 + 1/n bajo la raíz, por lo que es más amplio.`,
+          `El IC tiene siempre una amplitud fija de ±15 % alrededor de la mediana, mientras el IP se fija al 80 % alrededor de la moda.`,
+          `El IP resulta más estrecho que el IC porque excluye la varianza residual del modelo de regresión.`,
+          `Ambos intervalos son sinónimos exactos del Campo de Arbitrio definido en el punto 8.2.1.5 de la norma.`
+        ],
+        correctIndex: 0,
+        hint: `Recuerda la nota al pie de la norma citada en el video: valor de mercado (media poblacional) frente a precios (observación individual).`,
+        explanation: `La norma NBR 14653-2 señala que el Intervalo de Confianza se emplea cuando el objetivo es estimar el valor de mercado (valor medio poblacional), mientras que el Intervalo de Predicción se usa para estimar precios individuales; matemáticamente, el error estándar de predicción suma 1 dentro del radical, haciéndolo más amplio que el IC.`,
+        source: `Fuente: Video «Estimación puntual y por intervalo en los avalúos inmobiliarios» — Mundo Valor.`
+      },
+      {
+        id: 19,
+        level: 5,
+        points: 150000,
+        question: `¿Cómo define la norma ABNT NBR 14653-2 el «Campo de Arbitrio» y cuál es su relación con el Grado de Precisión (Tabla 5)?`,
+        options: [
+          `Es el porcentaje máximo pactado por el cliente contratante para garantizar el Grado de Fundamentación 3 antes de investigar el mercado.`,
+          `Permite sustituir las pruebas de normalidad y homocedasticidad cuando la muestra presenta menos de 12 comparables.`,
+          `Es el intervalo de confianza del 80 % que, si supera el ±15 %, otorga automáticamente el Grado de Precisión 1.`,
+          `Es el rango de ±15 % alrededor de la estimación de tendencia central para arbitrar el valor por influencias relevantes no incluidas en el modelo, y no debe confundirse con el IC del 80 % (≤30 %, ≤40 % y ≤50 %) que define los Grados de Precisión 3, 2 y 1.`
+        ],
+        correctIndex: 3,
+        hint: `El punto 8.2.1.5.4 advierte explícitamente contra la confusión entre este margen de ±15 % y la amplitud del intervalo de confianza del 80 %.`,
+        explanation: `El Campo de Arbitrio (punto 8.2.1.5) es una franja de ±15 % alrededor de la estimación central utilizable con justificación técnica cuando variables relevantes no entraron en el modelo; no debe confundirse con el IC del 80 %, cuya amplitud clasifica el Grado de Precisión en Grado 3 (≤ 30 %), Grado 2 (≤ 40 %) y Grado 1 (≤ 50 %).`,
+        source: `Fuente: Videos «16 Grados de fundamentación y precisión», «Campo de Arbitrio» y «Estimación puntual y por intervalo».`
+      },
+      {
+        id: 20,
+        level: 5,
+        points: 175000,
+        question: `Conforme a las Normas Europeas de Evaluación (EVS 2020) y las directrices de la Autoridad Bancaria Europea (EBA) analizadas en las fuentes, ¿qué estatus tiene una estimación generada únicamente por un Modelo de Valuación Automatizado (AVM)?`,
+        options: [
+          `Equivale legalmente a un informe completo de valor de mercado bajo EVS 1 sin necesidad de inspección interior ni exterior.`,
+          `Sustituye al perito tasador en garantías hipotecarias porque el big data incorpora automáticamente cambios coyunturales sin datos históricos.`,
+          `No constituye por sí sola una evaluación ni un valor de mercado conforme a EVS 1 al omitir la inspección física y el juicio pericial; actúa solo como herramienta de apoyo bajo responsabilidad del tasador.`,
+          `Alcanza de forma automática el Grado de Fundamentación 3 de la norma NBR 14653-2 si opera mediante aprendizaje automático.`
+        ],
+        correctIndex: 2,
+        hint: `El valuador debe conocer tanto las entradas que alimentan el modelo como el algoritmo y el intervalo de confianza para poder defender el valor.`,
+        explanation: `Tanto las EVS 2020 como la EBA (artículo 225 y directrices de originación) establecen que un valor obtenido exclusivamente de un AVM omite la inspección física del inmueble y el juicio pericial ante la coyuntura del mercado, por lo que no puede considerarse un valor de mercado bajo EVS 1; sirve como apoyo y la responsabilidad recae siempre en el tasador calificado.`,
+        source: `Fuente: Video «Modelo de Valuación Automatizado (AVM) y las Normas Internacionales de Valuación» — Appraisers Reading Club.`
+      }
+    ];
+
+    // =========================================================================
+    // 2. GAME STATE & AUDIO ENGINE
+    // =========================================================================
+    const TIMER_DURATION = 20;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 28; // 175.929
+
+    const defaultState = () => ({
+      phase: `lobby`, // 'lobby' | 'playing' | 'results'
+      currentIndex: 0,
+      score: 0,
+      bestScore: 0,
+      gamesCompleted: 0,
+      soundEnabled: true,
+      lifeline5050Used: false,
+      lifelineHintUsed: false,
+      currentEliminated: [],
+      currentHintShown: false,
+      answeredCurrent: false,
+      lastSelectedIndex: null,
+      lastTimedOut: false,
+      optionOrders: [],
+      history: [] // array of { id, level, selectedIndex, correctIndex, optionOrder, isCorrect, timedOut, pointsEarned }
+    });
+
+    let gameState = defaultState();
+    let timerRemaining = TIMER_DURATION;
+    let timerIntervalId = null;
+    let displayedScore = 0;
+    let scoreAnimFrameId = null;
+    let confettiAnimId = null;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!gameState.soundEnabled) return null;
+      const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextCtor) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextCtor();
+      }
+      if (audioCtx.state === `suspended`) {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type, volume, delay) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const startTime = ctx.currentTime + (delay || 0);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || `sine`;
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.exponentialRampToValueAtTime(volume || 0.08, startTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.02);
+    }
+
+    function playTickSound(urgent) {
+      playTone(urgent ? 880 : 620, 0.06, `triangle`, urgent ? 0.05 : 0.025, 0);
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 0.16, `triangle`, 0.09, 0);
+      playTone(659.25, 0.16, `triangle`, 0.09, 0.09);
+      playTone(783.99, 0.22, `triangle`, 0.10, 0.18);
+      playTone(1046.5, 0.38, `sine`, 0.11, 0.28);
+    }
+
+    function playWrongSound() {
+      playTone(210, 0.22, `sawtooth`, 0.06, 0);
+      playTone(165, 0.36, `sawtooth`, 0.065, 0.16);
+    }
+
+    function playLifelineSound() {
+      playTone(587.33, 0.12, `sine`, 0.06, 0);
+      playTone(880, 0.22, `sine`, 0.07, 0.08);
+    }
+
+    // =========================================================================
+    // 3. STATE PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    async function saveAppState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        await window.notebookAppApi.setAppState({
+          phase: gameState.phase,
+          currentIndex: gameState.currentIndex,
+          score: gameState.score,
+          bestScore: gameState.bestScore,
+          gamesCompleted: gameState.gamesCompleted,
+          soundEnabled: gameState.soundEnabled,
+          lifeline5050Used: gameState.lifeline5050Used,
+          lifelineHintUsed: gameState.lifelineHintUsed,
+          currentEliminated: gameState.currentEliminated,
+          currentHintShown: gameState.currentHintShown,
+          answeredCurrent: gameState.answeredCurrent,
+          lastSelectedIndex: gameState.lastSelectedIndex,
+          lastTimedOut: gameState.lastTimedOut,
+          optionOrders: gameState.optionOrders,
+          history: gameState.history
+        });
+      } catch (err) {
+        // Ignore transient host storage errors gracefully
+      }
+    }
+
+    async function initApp() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            gameState = Object.assign(defaultState(), saved);
+          }
+        } catch (err) {
+          // Fallback to clean state
+        }
+      }
+
+      displayedScore = gameState.score;
+      updateScoreboardUI(false);
+      updateSoundButtonUI();
+
+      // If user was mid-game on reload, show lobby with Resume option so timer doesn't ambush them
+      if (gameState.phase === `playing` && gameState.currentIndex < QUESTIONS.length) {
+        showLobbyWithResume();
+      } else if (gameState.phase === `results` && gameState.history.length > 0) {
+        renderResultsView();
+      } else {
+        showLobbyView();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    // =========================================================================
+    // 4. VIEW SWITCHING & STAGE EFFECTS
+    // =========================================================================
+    function clearStageEffects() {
+      const shell = document.getElementById(`stage-shell`);
+      if (shell) {
+        shell.classList.remove(`stage-celebrate`, `stage-error`);
+      }
+      const card = document.getElementById(`question-card`);
+      if (card) {
+        card.classList.remove(`shake-active`);
+      }
+    }
+
+    function setActiveView(viewId) {
+      const views = [`view-lobby`, `view-game`, `view-results`];
+      views.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === viewId) {
+          el.classList.remove(`view-hidden`);
+        } else {
+          el.classList.add(`view-hidden`);
+        }
+      });
+    }
+
+    function showLobbyView() {
+      stopTimer();
+      clearStageEffects();
+      setActiveView(`view-lobby`);
+      const resumeBtn = document.getElementById(`resume-btn`);
+      if (resumeBtn) resumeBtn.classList.add(`view-hidden`);
+      updateLobbyRecordNote();
+    }
+
+    function showLobbyWithResume() {
+      stopTimer();
+      clearStageEffects();
+      setActiveView(`view-lobby`);
+      const resumeBtn = document.getElementById(`resume-btn`);
+      if (resumeBtn) {
+        resumeBtn.classList.remove(`view-hidden`);
+        const span = resumeBtn.querySelector(`span`);
+        if (span) {
+          span.textContent = `Continuar (Pregunta ${gameState.currentIndex + 1}/20 · ${formatPoints(gameState.score)} PTS)`;
+        }
+      }
+      updateLobbyRecordNote();
+    }
+
+    function updateLobbyRecordNote() {
+      const note = document.getElementById(`lobby-record-note`);
+      if (!note) return;
+      if (gameState.gamesCompleted > 0 || gameState.bestScore > 0) {
+        note.textContent = `Mejor marca registrada: ${formatPoints(gameState.bestScore)} PTS · Partidas completadas: ${gameState.gamesCompleted}.`;
+        note.classList.remove(`view-hidden`);
+      } else {
+        note.classList.add(`view-hidden`);
+      }
+    }
+
+    // =========================================================================
+    // 5. CORE GAME FLOW
+    // =========================================================================
+    function startNewGame() {
+      getAudioCtx();
+      const preservedBest = gameState.bestScore || 0;
+      const preservedGames = gameState.gamesCompleted || 0;
+      const preservedSound = gameState.soundEnabled;
+
+      gameState = defaultState();
+      gameState.bestScore = preservedBest;
+      gameState.gamesCompleted = preservedGames;
+      gameState.soundEnabled = preservedSound;
+      gameState.phase = `playing`;
+      gameState.optionOrders = QUESTIONS.map(() => shuffleIndices([0, 1, 2, 3]));
+
+      displayedScore = 0;
+      updateScoreboardUI(false);
+      setActiveView(`view-game`);
+      renderCurrentQuestion();
+      saveAppState();
+    }
+
+    function resumeSavedGame() {
+      getAudioCtx();
+      gameState.phase = `playing`;
+      setActiveView(`view-game`);
+      renderCurrentQuestion();
+      saveAppState();
+    }
+
+    function renderCurrentQuestion() {
+      stopTimer();
+      clearStageEffects();
+
+      const q = QUESTIONS[gameState.currentIndex];
+      if (!q) {
+        finishGame();
+        return;
+      }
+
+      const levelObj = LEVELS.find((l) => l.level === q.level) || LEVELS[0];
+
+      // Telemetry labels
+      const levelTag = document.getElementById(`current-level-tag`);
+      if (levelTag) levelTag.textContent = `Nivel ${levelObj.level} · ${levelObj.name}`;
+
+      const qNumLabel = document.getElementById(`question-number-label`);
+      if (qNumLabel) qNumLabel.textContent = `Pregunta ${gameState.currentIndex + 1} de ${QUESTIONS.length}`;
+
+      const prizeChip = document.getElementById(`question-prize-chip`);
+      if (prizeChip) prizeChip.textContent = `+${formatPoints(q.points)} PTS`;
+
+      // Question text
+      const qText = document.getElementById(`question-text`);
+      if (qText) qText.innerHTML = q.question;
+
+      // Hint box
+      const hintBox = document.getElementById(`hint-box`);
+      const hintText = document.getElementById(`hint-text`);
+      if (hintBox && hintText) {
+        if (gameState.currentHintShown) {
+          hintText.innerHTML = q.hint;
+          hintBox.classList.remove(`view-hidden`);
+        } else {
+          hintBox.classList.add(`view-hidden`);
+          hintText.innerHTML = ``;
+        }
+      }
+
+      // Lifelines state
+      const btn5050 = document.getElementById(`lifeline-5050`);
+      const btnHint = document.getElementById(`lifeline-hint`);
+      if (btn5050) btn5050.disabled = gameState.lifeline5050Used || gameState.answeredCurrent;
+      if (btnHint) btnHint.disabled = gameState.lifelineHintUsed || gameState.answeredCurrent;
+
+      // Render 4 options using per-game shuffled order
+      const order = getOptionOrder(gameState.currentIndex);
+      for (let i = 0; i < 4; i++) {
+        const optBtn = document.getElementById(`opt-${i}`);
+        const optText = document.getElementById(`opt-text-${i}`);
+        if (!optBtn || !optText) continue;
+
+        optText.innerHTML = q.options[order[i]];
+        optBtn.className = `option-btn`;
+        optBtn.disabled = false;
+
+        if (gameState.currentEliminated.includes(i)) {
+          optBtn.classList.add(`eliminated`);
+          optBtn.disabled = true;
+        }
+      }
+
+      // Feedback panel
+      const feedbackPanel = document.getElementById(`feedback-panel`);
+      if (gameState.answeredCurrent) {
+        showResolvedQuestionState(q, gameState.lastSelectedIndex, gameState.lastTimedOut, false);
+      } else {
+        if (feedbackPanel) feedbackPanel.classList.add(`view-hidden`);
+        startTimer();
+      }
+
+      updateScoreboardUI(false);
+      renderLadder();
+    }
+
+    function selectAnswer(index) {
+      if (gameState.answeredCurrent) return;
+      if (gameState.currentEliminated.includes(index)) return;
+
+      stopTimer();
+      const q = QUESTIONS[gameState.currentIndex];
+      if (!q) return;
+
+      const correctDisplayIdx = getDisplayCorrectIndex(gameState.currentIndex);
+      const isCorrect = index === correctDisplayIdx;
+      const pointsEarned = isCorrect ? q.points : 0;
+
+      gameState.answeredCurrent = true;
+      gameState.lastSelectedIndex = index;
+      gameState.lastTimedOut = false;
+
+      if (isCorrect) {
+        gameState.score += pointsEarned;
+        if (gameState.score > gameState.bestScore) {
+          gameState.bestScore = gameState.score;
+        }
+      }
+
+      gameState.history.push({
+        id: q.id,
+        level: q.level,
+        selectedIndex: index,
+        correctIndex: correctDisplayIdx,
+        optionOrder: getOptionOrder(gameState.currentIndex),
+        isCorrect: isCorrect,
+        timedOut: false,
+        pointsEarned: pointsEarned
+      });
+
+      showResolvedQuestionState(q, index, false, true);
+      updateScoreboardUI(isCorrect);
+      renderLadder();
+      saveAppState();
+    }
+
+    function handleTimeExpired() {
+      if (gameState.answeredCurrent) return;
+      stopTimer();
+
+      const q = QUESTIONS[gameState.currentIndex];
+      if (!q) return;
+
+      const correctDisplayIdx = getDisplayCorrectIndex(gameState.currentIndex);
+      gameState.answeredCurrent = true;
+      gameState.lastSelectedIndex = null;
+      gameState.lastTimedOut = true;
+
+      gameState.history.push({
+        id: q.id,
+        level: q.level,
+        selectedIndex: null,
+        correctIndex: correctDisplayIdx,
+        optionOrder: getOptionOrder(gameState.currentIndex),
+        isCorrect: false,
+        timedOut: true,
+        pointsEarned: 0
+      });
+
+      showResolvedQuestionState(q, null, true, true);
+      updateScoreboardUI(false);
+      renderLadder();
+      saveAppState();
+    }
+
+    function showResolvedQuestionState(q, selectedIndex, timedOut, triggerFX) {
+      const correctDisplayIdx = getDisplayCorrectIndex(gameState.currentIndex);
+      const isCorrect = selectedIndex === correctDisplayIdx && !timedOut;
+
+      // Disable lifelines & option buttons
+      const btn5050 = document.getElementById(`lifeline-5050`);
+      const btnHint = document.getElementById(`lifeline-hint`);
+      if (btn5050) btn5050.disabled = true;
+      if (btnHint) btnHint.disabled = true;
+
+      for (let i = 0; i < 4; i++) {
+        const optBtn = document.getElementById(`opt-${i}`);
+        if (!optBtn) continue;
+        optBtn.disabled = true;
+        if (i === correctDisplayIdx) {
+          optBtn.classList.add(`correct`);
+        } else if (i === selectedIndex && !isCorrect) {
+          optBtn.classList.add(`wrong`);
+        }
+      }
+
+      // Stage lighting & effects
+      const shell = document.getElementById(`stage-shell`);
+      const card = document.getElementById(`question-card`);
+      if (shell) {
+        shell.classList.remove(`stage-celebrate`, `stage-error`);
+        if (isCorrect) {
+          shell.classList.add(`stage-celebrate`);
+        } else {
+          shell.classList.add(`stage-error`);
+        }
+      }
+
+      if (triggerFX) {
+        if (isCorrect) {
+          playCorrectSound();
+          launchConfetti();
+        } else {
+          playWrongSound();
+          if (card) {
+            card.classList.remove(`shake-active`);
+            void card.offsetWidth; // trigger reflow for replay
+            card.classList.add(`shake-active`);
+          }
+        }
+      }
+
+      // Timer status text
+      const timerStatus = document.getElementById(`timer-status-text`);
+      if (timerStatus) {
+        timerStatus.textContent = timedOut ? `Tiempo agotado` : (isCorrect ? `¡Correcta!` : `Respondida`);
+      }
+
+      // Feedback panel
+      const panel = document.getElementById(`feedback-panel`);
+      const statusEl = document.getElementById(`feedback-status`);
+      const ptsEl = document.getElementById(`feedback-points`);
+      const expEl = document.getElementById(`feedback-explanation`);
+      const citeEl = document.getElementById(`feedback-source-cite`);
+      const nextBtn = document.getElementById(`next-question-btn`);
+
+      if (panel) {
+        panel.classList.remove(`view-hidden`, `is-correct`, `is-wrong`);
+        panel.classList.add(isCorrect ? `is-correct` : `is-wrong`);
+      }
+
+      if (statusEl) {
+        if (isCorrect) {
+          statusEl.innerHTML = `<i data-lucide="check-circle-2" aria-hidden="true"></i><span>¡Respuesta Correcta!</span>`;
+        } else if (timedOut) {
+          statusEl.innerHTML = `<i data-lucide="clock-alert" aria-hidden="true"></i><span>¡Tiempo Agotado!</span>`;
+        } else {
+          statusEl.innerHTML = `<i data-lucide="x-circle" aria-hidden="true"></i><span>Respuesta Incorrecta</span>`;
+        }
+      }
+
+      if (ptsEl) {
+        ptsEl.textContent = isCorrect ? `+${formatPoints(q.points)} PTS` : `+0 PTS`;
+      }
+
+      if (expEl) {
+        const letterLabels = [`A`, `B`, `C`, `D`];
+        const correctPrefix = isCorrect ? `` : `<strong>Opción correcta (${letterLabels[correctDisplayIdx]}):</strong> `;
+        expEl.innerHTML = `${correctPrefix}${q.explanation}`;
+      }
+
+      if (citeEl) {
+        citeEl.textContent = q.source;
+      }
+
+      if (nextBtn) {
+        const span = nextBtn.querySelector(`span`);
+        if (span) {
+          span.textContent = gameState.currentIndex >= QUESTIONS.length - 1
+            ? `Ver Resultados Finales`
+            : `Siguiente Pregunta`;
+        }
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function nextQuestion() {
+      if (gameState.currentIndex >= QUESTIONS.length - 1) {
+        finishGame();
+        return;
+      }
+
+      gameState.currentIndex += 1;
+      gameState.answeredCurrent = false;
+      gameState.lastSelectedIndex = null;
+      gameState.lastTimedOut = false;
+      gameState.currentEliminated = [];
+      gameState.currentHintShown = false;
+
+      renderCurrentQuestion();
+      saveAppState();
+    }
+
+    function finishGame() {
+      stopTimer();
+      clearStageEffects();
+      gameState.phase = `results`;
+      gameState.gamesCompleted += 1;
+      if (gameState.score > gameState.bestScore) {
+        gameState.bestScore = gameState.score;
+      }
+      saveAppState();
+      renderResultsView();
+      launchConfetti();
+    }
+
+    // =========================================================================
+    // 6. LIFELINES (50/50 & SOURCE HINT)
+    // =========================================================================
+    function useLifeline5050() {
+      if (gameState.lifeline5050Used || gameState.answeredCurrent) return;
+      const q = QUESTIONS[gameState.currentIndex];
+      if (!q) return;
+
+      playLifelineSound();
+      const correctDisplayIdx = getDisplayCorrectIndex(gameState.currentIndex);
+      const wrongIndices = [0, 1, 2, 3].filter((idx) => idx !== correctDisplayIdx);
+      // Deterministic-feeling shuffle based on question id + remaining time
+      for (let i = wrongIndices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = wrongIndices[i];
+        wrongIndices[i] = wrongIndices[j];
+        wrongIndices[j] = tmp;
+      }
+
+      const toEliminate = wrongIndices.slice(0, 2);
+      gameState.lifeline5050Used = true;
+      gameState.currentEliminated = toEliminate;
+
+      toEliminate.forEach((idx) => {
+        const optBtn = document.getElementById(`opt-${idx}`);
+        if (optBtn) {
+          optBtn.classList.add(`eliminated`);
+          optBtn.disabled = true;
+        }
+      });
+
+      const btn5050 = document.getElementById(`lifeline-5050`);
+      if (btn5050) btn5050.disabled = true;
+      saveAppState();
+    }
+
+    function useLifelineHint() {
+      if (gameState.lifelineHintUsed || gameState.answeredCurrent) return;
+      const q = QUESTIONS[gameState.currentIndex];
+      if (!q) return;
+
+      playLifelineSound();
+      gameState.lifelineHintUsed = true;
+      gameState.currentHintShown = true;
+
+      const hintBox = document.getElementById(`hint-box`);
+      const hintText = document.getElementById(`hint-text`);
+      if (hintBox && hintText) {
+        hintText.innerHTML = q.hint;
+        hintBox.classList.remove(`view-hidden`);
+      }
+
+      const btnHint = document.getElementById(`lifeline-hint`);
+      if (btnHint) btnHint.disabled = true;
+      saveAppState();
+    }
+
+    // =========================================================================
+    // 7. CIRCULAR 20s TIMER
+    // =========================================================================
+    function startTimer() {
+      stopTimer();
+      timerRemaining = TIMER_DURATION;
+      updateTimerVisuals(timerRemaining);
+
+      const timerStatus = document.getElementById(`timer-status-text`);
+      if (timerStatus) {
+        timerStatus.textContent = `En juego`;
+      }
+
+      const startTs = performance.now();
+      let lastWholeSecond = TIMER_DURATION;
+
+      timerIntervalId = setInterval(() => {
+        const elapsed = (performance.now() - startTs) / 1000;
+        const left = Math.max(0, TIMER_DURATION - elapsed);
+        timerRemaining = left;
+        updateTimerVisuals(left);
+
+        const whole = Math.ceil(left);
+        if (whole < lastWholeSecond && whole > 0) {
+          lastWholeSecond = whole;
+          if (whole <= 10) {
+            playTickSound(whole <= 5);
+          }
+        }
+
+        if (left <= 0) {
+          handleTimeExpired();
+        }
+      }, 80);
+    }
+
+    function stopTimer() {
+      if (timerIntervalId !== null) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+      }
+    }
+
+    function updateTimerVisuals(secondsLeft) {
+      const arc = document.getElementById(`timer-arc`);
+      const numEl = document.getElementById(`timer-seconds`);
+      const whole = Math.ceil(secondsLeft);
+
+      if (numEl) {
+        numEl.textContent = String(whole);
+        numEl.classList.toggle(`urgent`, whole <= 5);
+      }
+
+      if (arc) {
+        const fraction = Math.max(0, Math.min(1, secondsLeft / TIMER_DURATION));
+        const offset = RING_CIRCUMFERENCE * (1 - fraction);
+        arc.style.strokeDashoffset = String(offset);
+        arc.classList.remove(`warn`, `urgent`);
+        if (whole <= 5) {
+          arc.classList.add(`urgent`);
+        } else if (whole <= 10) {
+          arc.classList.add(`warn`);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. LADDER & SCOREBOARD RENDERING
+    // =========================================================================
+    function updateScoreboardUI(animateScore) {
+      const scoreEl = document.getElementById(`score-display`);
+      const lvlQEl = document.getElementById(`level-q-display`);
+
+      if (lvlQEl) {
+        const q = QUESTIONS[gameState.currentIndex] || QUESTIONS[QUESTIONS.length - 1];
+        const qNumber = gameState.phase === `lobby` ? 0 : Math.min(QUESTIONS.length, gameState.currentIndex + 1);
+        lvlQEl.textContent = `N${q ? q.level : 5} · ${qNumber}/${QUESTIONS.length}`;
+      }
+
+      if (!scoreEl) return;
+
+      if (!animateScore) {
+        displayedScore = gameState.score;
+        scoreEl.textContent = `${formatPoints(displayedScore)} PTS`;
+        return;
+      }
+
+      if (scoreAnimFrameId) cancelAnimationFrame(scoreAnimFrameId);
+      const startVal = displayedScore;
+      const targetVal = gameState.score;
+      const duration = 520;
+      const startTime = performance.now();
+
+      function step(now) {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        displayedScore = Math.round(startVal + (targetVal - startVal) * eased);
+        scoreEl.textContent = `${formatPoints(displayedScore)} PTS`;
+        if (progress < 1) {
+          scoreAnimFrameId = requestAnimationFrame(step);
+        } else {
+          displayedScore = targetVal;
+          scoreEl.textContent = `${formatPoints(targetVal)} PTS`;
+        }
+      }
+      scoreAnimFrameId = requestAnimationFrame(step);
+    }
+
+    function computePassedLevelsCount() {
+      let passed = 0;
+      LEVELS.forEach((lvl) => {
+        const lvlQs = QUESTIONS.filter((q) => q.level === lvl.level);
+        const lvlHistory = gameState.history.filter((h) => h.level === lvl.level);
+        const correctCount = lvlHistory.filter((h) => h.isCorrect).length;
+        if (lvlHistory.length === lvlQs.length && correctCount >= 3) {
+          passed += 1;
+        }
+      });
+      return passed;
+    }
+
+    function computeHighestLevelReached() {
+      let maxLvl = 0;
+      LEVELS.forEach((lvl) => {
+        const lvlQs = QUESTIONS.filter((q) => q.level === lvl.level);
+        const lvlHistory = gameState.history.filter((h) => h.level === lvl.level);
+        const correctCount = lvlHistory.filter((h) => h.isCorrect).length;
+        if (lvlHistory.length === lvlQs.length && correctCount >= 3) {
+          maxLvl = lvl.level;
+        }
+      });
+      return maxLvl;
+    }
+
+    function renderLadder() {
+      const list = document.getElementById(`ladder-list`);
+      const badge = document.getElementById(`ladder-progress-badge`);
+      const currentQ = QUESTIONS[gameState.currentIndex];
+      const currentLevel = currentQ ? currentQ.level : 5;
+      const passedCount = computePassedLevelsCount();
+
+      if (badge) badge.textContent = `${passedCount} / 5`;
+
+      if (list) {
+        list.innerHTML = ``;
+        // Render top-down (Level 5 at top, Level 1 at bottom) like TV Millionaire ladder
+        const reversed = [...LEVELS].reverse();
+        reversed.forEach((lvl) => {
+          const lvlQs = QUESTIONS.filter((q) => q.level === lvl.level);
+          const lvlHistory = gameState.history.filter((h) => h.level === lvl.level);
+          const correctCount = lvlHistory.filter((h) => h.isCorrect).length;
+          const isCompleted = lvlHistory.length === lvlQs.length;
+          const isPassed = isCompleted && correctCount >= 3;
+          const isActive = lvl.level === currentLevel && gameState.phase === `playing`;
+
+          const li = document.createElement(`li`);
+          li.className = `ladder-tier`;
+          if (isActive) li.classList.add(`is-active`);
+          else if (isPassed) li.classList.add(`is-passed`);
+
+          const dotsHtml = lvlQs.map((qItem) => {
+            const hItem = gameState.history.find((h) => h.id === qItem.id);
+            let cls = `ladder-dot`;
+            if (hItem) {
+              cls += hItem.isCorrect ? ` correct` : ` wrong`;
+            } else if (currentQ && currentQ.id === qItem.id && !gameState.answeredCurrent) {
+              cls += ` current`;
+            }
+            return `<span class="${cls}"></span>`;
+          }).join(``);
+
+          li.innerHTML = `
+            <div class="ladder-tier-top">
+              <span class="ladder-tier-name">Nivel ${lvl.level}</span>
+              <span class="ladder-tier-pts">${formatPoints(lvl.targetPts)} PTS</span>
+            </div>
+            <div class="ladder-tier-sub">${lvl.name}</div>
+            <div class="ladder-dots">${dotsHtml}</div>
+          `;
+          list.appendChild(li);
+        });
+      }
+
+      // Mobile compact strip update
+      const mLabel = document.getElementById(`mobile-level-label`);
+      const mPts = document.getElementById(`mobile-level-pts`);
+      const mDots = document.getElementById(`mobile-dots-row`);
+      const activeLvlObj = LEVELS.find((l) => l.level === currentLevel) || LEVELS[0];
+      if (mLabel) mLabel.textContent = `Nivel ${activeLvlObj.level} de 5 · ${activeLvlObj.name}`;
+      if (mPts) mPts.textContent = `Meta: ${formatPoints(activeLvlObj.targetPts)} PTS`;
+      if (mDots) {
+        const lvlQs = QUESTIONS.filter((q) => q.level === currentLevel);
+        mDots.innerHTML = lvlQs.map((qItem) => {
+          const hItem = gameState.history.find((h) => h.id === qItem.id);
+          let cls = `ladder-dot`;
+          if (hItem) cls += hItem.isCorrect ? ` correct` : ` wrong`;
+          else if (currentQ && currentQ.id === qItem.id && !gameState.answeredCurrent) cls += ` current`;
+          return `<span class="${cls}"></span>`;
+        }).join(``);
+      }
+    }
+
+    // =========================================================================
+    // 9. FINAL RESULTS SCREEN & EXPORT
+    // =========================================================================
+    function getEvaluatorRank(correctTotal, maxLevel) {
+      if (correctTotal >= 19 && maxLevel === 5) return `Maestro de la Valuación Científica (Grado 3)`;
+      if (correctTotal >= 16) return `Auditor Econométrico Senior`;
+      if (correctTotal >= 12) return `Especialista en Modelos de Regresión`;
+      if (correctTotal >= 8) return `Analista Muestral en Formación`;
+      return `Aprendiz de Estadística Valuatoria`;
+    }
+
+    function renderResultsView() {
+      setActiveView(`view-results`);
+      updateScoreboardUI(false);
+
+      const totalCorrect = gameState.history.filter((h) => h.isCorrect).length;
+      const accuracyPct = Math.round((totalCorrect / QUESTIONS.length) * 100);
+      const maxLevel = computeHighestLevelReached();
+      const lifelinesUsed = (gameState.lifeline5050Used ? 1 : 0) + (gameState.lifelineHintUsed ? 1 : 0);
+
+      const rankEl = document.getElementById(`results-rank`);
+      if (rankEl) rankEl.textContent = getEvaluatorRank(totalCorrect, maxLevel);
+
+      const scoreEl = document.getElementById(`res-total-score`);
+      if (scoreEl) scoreEl.textContent = `${formatPoints(gameState.score)} PTS`;
+
+      const maxLvlEl = document.getElementById(`res-max-level`);
+      if (maxLvlEl) maxLvlEl.textContent = `Nivel ${maxLevel} / 5`;
+
+      const accEl = document.getElementById(`res-accuracy`);
+      if (accEl) accEl.textContent = `${totalCorrect} / ${QUESTIONS.length} (${accuracyPct}%)`;
+
+      const lifeEl = document.getElementById(`res-lifelines`);
+      if (lifeEl) lifeEl.textContent = `${lifelinesUsed} / 2`;
+
+      // Breakdown per level
+      const breakdownList = document.getElementById(`level-breakdown-list`);
+      if (breakdownList) {
+        breakdownList.innerHTML = ``;
+        LEVELS.forEach((lvl) => {
+          const lvlHistory = gameState.history.filter((h) => h.level === lvl.level);
+          const correctCount = lvlHistory.filter((h) => h.isCorrect).length;
+          const earnedPts = lvlHistory.reduce((acc, h) => acc + h.pointsEarned, 0);
+          const pct = Math.round((correctCount / 4) * 100);
+          const barClass = pct >= 75 ? `` : (pct >= 50 ? `partial` : `low`);
+          const passedTag = correctCount >= 3 ? `Superado` : `Por reforzar`;
+
+          const row = document.createElement(`div`);
+          row.className = `breakdown-row`;
+          row.innerHTML = `
+            <div>
+              <div class="counter-label" style="color: var(--primary);">Nivel ${lvl.level} · ${passedTag}</div>
+              <div style="font-weight: 600;">${lvl.name}</div>
+            </div>
+            <div class="breakdown-bar-track" aria-label="${pct}% de acierto en Nivel ${lvl.level}">
+              <div class="breakdown-bar-fill ${barClass}" style="width: ${pct}%;"></div>
+            </div>
+            <div class="breakdown-score">${correctCount}/4 · +${formatPoints(earnedPts)} PTS</div>
+          `;
+          breakdownList.appendChild(row);
+        });
+      }
+
+      // Detailed question log
+      const reviewList = document.getElementById(`review-list`);
+      if (reviewList) {
+        reviewList.innerHTML = ``;
+        const letters = [`A`, `B`, `C`, `D`];
+        QUESTIONS.forEach((q, idx) => {
+          const h = gameState.history.find((item) => item.id === q.id);
+          const isOk = h ? h.isCorrect : false;
+          const correctDisplayIdx = h ? h.correctIndex : getDisplayCorrectIndex(idx);
+          const statusStr = !h ? `Sin responder` : (isOk ? `Correcta (+${formatPoints(h.pointsEarned)} PTS)` : (h.timedOut ? `Tiempo agotado` : `Elegiste ${letters[h.selectedIndex]}`));
+
+          const div = document.createElement(`div`);
+          div.className = `review-item ${isOk ? `ok` : `fail`}`;
+          div.innerHTML = `
+            <div class="review-q-head">
+              <span>Nivel ${q.level} · Pregunta ${idx + 1}</span>
+              <span style="color: ${isOk ? `var(--positive)` : `var(--error)`};">${statusStr}</span>
+            </div>
+            <p class="review-q-text">${q.question}</p>
+            <p class="review-ans">Respuesta correcta (${letters[correctDisplayIdx]}): ${q.options[q.correctIndex]}</p>
+            <p class="review-cite">${q.explanation} (${q.source})</p>
+          `;
+          reviewList.appendChild(div);
+        });
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function exportResultsReport() {
+      const totalCorrect = gameState.history.filter((h) => h.isCorrect).length;
+      const maxLevel = computeHighestLevelReached();
+      const lines = [
+        `EL DESAFIO DEL TASADOR - REPORTE DE DESEMPENO`,
+        `============================================`,
+        `Rango: ${getEvaluatorRank(totalCorrect, maxLevel)}`,
+        `Puntaje Total: ${formatPoints(gameState.score)} PTS`,
+        `Nivel Maximo Superado: ${maxLevel} / 5`,
+        `Aciertos: ${totalCorrect} / ${QUESTIONS.length}`,
+        ``,
+        `DESGLOSE POR NIVEL:`
+      ];
+
+      LEVELS.forEach((lvl) => {
+        const lvlHistory = gameState.history.filter((h) => h.level === lvl.level);
+        const c = lvlHistory.filter((h) => h.isCorrect).length;
+        const pts = lvlHistory.reduce((acc, h) => acc + h.pointsEarned, 0);
+        lines.push(`- Nivel ${lvl.level} (${lvl.name}): ${c}/4 aciertos | +${formatPoints(pts)} PTS`);
+      });
+
+      const content = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `resultado_concurso_valuacion.txt`
+        });
+      }
+    }
+
+    // =========================================================================
+    // 10. CONTROLS: SOUND, INLINE RESET, CONFETTI, HELPERS
+    // =========================================================================
+    function toggleSound() {
+      gameState.soundEnabled = !gameState.soundEnabled;
+      updateSoundButtonUI();
+      if (gameState.soundEnabled) {
+        playTone(660, 0.1, `sine`, 0.05, 0);
+      }
+      saveAppState();
+    }
+
+    function updateSoundButtonUI() {
+      const iconEl = document.getElementById(`sound-icon`);
+      const btn = document.getElementById(`sound-toggle-btn`);
+      if (!iconEl || !btn) return;
+      iconEl.setAttribute(`data-lucide`, gameState.soundEnabled ? `volume-2` : `volume-x`);
+      btn.setAttribute(`aria-pressed`, String(gameState.soundEnabled));
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function handleResetClick(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`btn-danger-armed`);
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `¿Confirmar?`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.remove(`btn-danger-armed`);
+            const s = btn.querySelector(`span`);
+            if (s) s.textContent = `Reiniciar`;
+          }
+        }, 3500);
+        return;
+      }
+
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-danger-armed`);
+      const span = btn.querySelector(`span`);
+      if (span) span.textContent = `Reiniciar`;
+
+      const best = gameState.bestScore;
+      const games = gameState.gamesCompleted;
+      const snd = gameState.soundEnabled;
+      gameState = defaultState();
+      gameState.bestScore = best;
+      gameState.gamesCompleted = games;
+      gameState.soundEnabled = snd;
+      displayedScore = 0;
+      updateScoreboardUI(false);
+      showLobbyView();
+      saveAppState();
+    }
+
+    function launchConfetti() {
+      if (window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches) {
+        return;
+      }
+      const canvas = document.getElementById(`confetti-canvas`);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const styles = getComputedStyle(document.documentElement);
+      const palette = [
+        styles.getPropertyValue(`--primary`).trim(),
+        styles.getPropertyValue(`--on-surface`).trim(),
+        styles.getPropertyValue(`--tertiary`).trim(),
+        styles.getPropertyValue(`--positive`).trim()
+      ];
+
+      const particles = [];
+      const count = 85;
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: canvas.width * (0.2 + Math.random() * 0.6),
+          y: canvas.height * 0.28 + (Math.random() * 60 - 30),
+          vx: (Math.random() - 0.5) * 11,
+          vy: -Math.random() * 10 - 3,
+          size: 5 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          color: palette[i % palette.length],
+          alpha: 1
+        });
+      }
+
+      if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+
+      function renderConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = 0;
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.vx *= 0.985;
+          p.rot += p.vRot;
+          p.alpha -= 0.011;
+
+          if (p.alpha > 0 && p.y < canvas.height + 20) {
+            alive += 1;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+        }
+
+        if (alive > 0) {
+          confettiAnimId = requestAnimationFrame(renderConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          confettiAnimId = null;
+        }
+      }
+
+      confettiAnimId = requestAnimationFrame(renderConfetti);
+    }
+
+    function shuffleIndices(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function getOptionOrder(qIdx) {
+      if (Array.isArray(gameState.optionOrders) && Array.isArray(gameState.optionOrders[qIdx]) && gameState.optionOrders[qIdx].length === 4) {
+        return gameState.optionOrders[qIdx];
+      }
+      return [0, 1, 2, 3];
+    }
+
+    function getDisplayCorrectIndex(qIdx) {
+      const q = QUESTIONS[qIdx];
+      if (!q) return 0;
+      const order = getOptionOrder(qIdx);
+      const pos = order.indexOf(q.correctIndex);
+      return pos >= 0 ? pos : q.correctIndex;
+    }
+
+    function formatPoints(num) {
+      return Number(num || 0).toLocaleString(`es-ES`);
+    }
+
+    // Boot
+    document.addEventListener(`DOMContentLoaded`, () => {
+      initApp();
+    });
+  </script>
+</body>
+</html>
