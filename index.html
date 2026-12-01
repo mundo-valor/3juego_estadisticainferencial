@@ -633,64 +633,13 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Circular 20s Timer */
+    /* Estado de la pregunta (sin reloj) */
     .timer-block {
       display: flex;
       align-items: center;
       gap: var(--space-md);
     }
 
-    .timer-ring-wrap {
-      position: relative;
-      width: 68px;
-      height: 68px;
-      flex-shrink: 0;
-    }
-
-    .timer-svg {
-      width: 68px;
-      height: 68px;
-      transform: rotate(-90deg);
-    }
-
-    .timer-track {
-      fill: var(--background);
-      stroke: var(--outline-variant);
-      stroke-width: 5;
-    }
-
-    .timer-progress {
-      fill: none;
-      stroke: var(--tertiary);
-      stroke-width: 5;
-      stroke-linecap: round;
-      transition: stroke var(--dur-short) var(--ease-out);
-    }
-
-    .timer-progress.warn {
-      stroke: var(--primary);
-    }
-
-    .timer-progress.urgent {
-      stroke: var(--error);
-    }
-
-    .timer-number {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-label);
-      font-size: 1.35rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--on-surface);
-    }
-
-    .timer-number.urgent {
-      color: var(--error);
-    }
 
     /* Lifelines Row */
     .lifelines-bar {
@@ -1382,11 +1331,6 @@
     .lobby-brand { display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md); }
     .lobby-logo { width: 104px; height: auto; flex: none; filter: drop-shadow(0 4px 14px rgba(0,0,0,.55)); }
     .lobby-brand-text { font-family: var(--font-label); font-size: var(--label-size); letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--primary); line-height: 1.5; }
-    .player-field { display: flex; flex-direction: column; gap: var(--space-xs); margin: var(--space-md) 0; max-width: 420px; }
-    .player-field label { font-family: var(--font-label); font-size: var(--label-size); letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--on-surface-variant); }
-    .player-field input { background: var(--surface-container); color: var(--on-surface); border: var(--hairline-strong); border-radius: var(--rounded-lg); padding: 0.65rem 0.85rem; font-size: var(--body-size); }
-    .player-field input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-    .results-player { margin: 0; color: var(--on-surface-variant); font-family: var(--font-label); font-size: var(--label-size); letter-spacing: var(--label-tracking); }
     .print-only { display: none; }
     @media (max-width: 640px) { .brand-logo { width: 48px; } .lobby-logo { width: 80px; } }
 
@@ -1491,8 +1435,8 @@
               <span>5 niveles · 4 por nivel</span>
             </div>
             <div class="stat-badge">
-              <strong>20 Segundos</strong>
-              <span>Reloj por pregunta</span>
+              <strong>Sin reloj</strong>
+              <span>Lee y responde con calma</span>
             </div>
             <div class="stat-badge">
               <strong>2 Comodines</strong>
@@ -1502,11 +1446,6 @@
               <strong>1.000.000 PTS</strong>
               <span>Meta máxima del plató</span>
             </div>
-          </div>
-
-          <div class="player-field">
-            <label for="player-name">Nombre del participante (opcional, aparece en el reporte)</label>
-            <input id="player-name" type="text" maxlength="60" autocomplete="name" placeholder="Ej.: Ing. María Pérez" oninput="handlePlayerNameInput(this.value)">
           </div>
 
           <div id="lobby-record-note" class="lobby-copy view-hidden"></div>
@@ -1583,15 +1522,8 @@
 
           <div class="timer-block" aria-live="polite">
             <div style="text-align: right;">
-              <div class="counter-label">Tiempo</div>
-              <div id="timer-status-text" class="counter-label" style="color: var(--tertiary);">En juego</div>
-            </div>
-            <div class="timer-ring-wrap" role="timer" aria-label="Temporizador de 20 segundos">
-              <svg class="timer-svg" viewBox="0 0 68 68" aria-hidden="true">
-                <circle class="timer-track" cx="34" cy="34" r="28" />
-                <circle id="timer-arc" class="timer-progress" cx="34" cy="34" r="28" stroke-dasharray="175.93" stroke-dashoffset="0" />
-              </svg>
-              <span id="timer-seconds" class="timer-number">20</span>
+              <div class="counter-label">Modo</div>
+              <div id="timer-status-text" class="counter-label" style="color: var(--tertiary);">Sin límite de tiempo</div>
             </div>
           </div>
         </div>
@@ -1679,7 +1611,6 @@
         <div>
           <p id="results-rank" class="results-rank">Rango Alcanzado</p>
           <h2 id="results-title" class="results-title">Resultados del Concurso</h2>
-          <p id="results-player" class="results-player"></p>
         </div>
         <div class="results-actions">
           <button class="btn" type="button" onclick="exportResultsReport()">
@@ -1732,7 +1663,7 @@
     </section>
 
     <footer class="source-footer">
-      Escuela de Valuación Miguel Camacaro · Fuentes del cuaderno: Serie «Estadístipsicos» y «La Voz del Tasador» (Mundo Valor · Miguel Camacaro Ediciones), Appraisers Reading Club y norma ABNT NBR 14653-1 y 2.
+      Escuela de Valuación Miguel Camacaro · Fuentes del cuaderno: Serie «Estadístipsicos» y «La Voz del Tasador» (Mundo Valor · Miguel Camacaro Ediciones), Appraisers Reading Club y norma ABNT NBR 14653-1 y 2. Herramienta anónima: tus respuestas se guardan solo en este navegador y no se envían a ningún servidor.
     </footer>
   </main>
 
@@ -2103,9 +2034,6 @@
     // =========================================================================
     // 2. GAME STATE & AUDIO ENGINE
     // =========================================================================
-    const TIMER_DURATION = 20;
-    const RING_CIRCUMFERENCE = 2 * Math.PI * 28; // 175.929
-
     const defaultState = () => ({
       phase: `lobby`, // 'lobby' | 'playing' | 'results'
       currentIndex: 0,
@@ -2113,7 +2041,6 @@
       bestScore: 0,
       gamesCompleted: 0,
       soundEnabled: true,
-      playerName: ``,
       lifeline5050Used: false,
       lifelineHintUsed: false,
       currentEliminated: [],
@@ -2126,8 +2053,6 @@
     });
 
     let gameState = defaultState();
-    let timerRemaining = TIMER_DURATION;
-    let timerIntervalId = null;
     let displayedScore = 0;
     let scoreAnimFrameId = null;
     let confettiAnimId = null;
@@ -2161,10 +2086,6 @@
       gain.connect(ctx.destination);
       osc.start(startTime);
       osc.stop(startTime + duration + 0.02);
-    }
-
-    function playTickSound(urgent) {
-      playTone(urgent ? 880 : 620, 0.06, `triangle`, urgent ? 0.05 : 0.025, 0);
     }
 
     function playCorrectSound() {
@@ -2212,7 +2133,6 @@
       s.score = Number(s.score) || 0;
       s.bestScore = Number(s.bestScore) || 0;
       s.gamesCompleted = Number(s.gamesCompleted) || 0;
-      s.playerName = typeof s.playerName === `string` ? s.playerName.slice(0, 60) : ``;
       return s;
     }
 
@@ -2235,16 +2155,6 @@
       } catch (err) { return null; }
     }
 
-    function handlePlayerNameInput(value) {
-      gameState.playerName = String(value || ``).slice(0, 60);
-      saveAppState();
-    }
-
-    function syncPlayerNameInput() {
-      const input = document.getElementById(`player-name`);
-      if (input && input.value !== gameState.playerName) input.value = gameState.playerName || ``;
-    }
-
     async function initApp() {
       if (window.lucide && typeof window.lucide.createIcons === `function`) {
         window.lucide.createIcons();
@@ -2255,13 +2165,12 @@
 
       const saved = await loadAppState();
       if (saved) gameState = sanitizeSavedState(saved);
-      syncPlayerNameInput();
 
       displayedScore = gameState.score;
       updateScoreboardUI(false);
       updateSoundButtonUI();
 
-      // If user was mid-game on reload, show lobby with Resume option so timer doesn't ambush them
+      // If user was mid-game on reload, show lobby with Resume option so the player can resume calmly
       if (gameState.phase === `playing` && gameState.currentIndex < QUESTIONS.length) {
         showLobbyWithResume();
       } else if (gameState.phase === `results` && gameState.history.length > 0) {
@@ -2303,7 +2212,6 @@
     }
 
     function showLobbyView() {
-      stopTimer();
       clearStageEffects();
       setActiveView(`view-lobby`);
       const resumeBtn = document.getElementById(`resume-btn`);
@@ -2312,7 +2220,6 @@
     }
 
     function showLobbyWithResume() {
-      stopTimer();
       clearStageEffects();
       setActiveView(`view-lobby`);
       const resumeBtn = document.getElementById(`resume-btn`);
@@ -2345,11 +2252,8 @@
       const preservedBest = gameState.bestScore || 0;
       const preservedGames = gameState.gamesCompleted || 0;
       const preservedSound = gameState.soundEnabled;
-      const nameInput = document.getElementById(`player-name`);
-      const preservedName = nameInput ? nameInput.value.trim().slice(0, 60) : (gameState.playerName || ``);
 
       gameState = defaultState();
-      gameState.playerName = preservedName;
       gameState.bestScore = preservedBest;
       gameState.gamesCompleted = preservedGames;
       gameState.soundEnabled = preservedSound;
@@ -2372,7 +2276,6 @@
     }
 
     function renderCurrentQuestion() {
-      stopTimer();
       clearStageEffects();
 
       const q = QUESTIONS[gameState.currentIndex];
@@ -2439,7 +2342,8 @@
         showResolvedQuestionState(q, gameState.lastSelectedIndex, gameState.lastTimedOut, false);
       } else {
         if (feedbackPanel) feedbackPanel.classList.add(`view-hidden`);
-        startTimer();
+        const timerStatus = document.getElementById(`timer-status-text`);
+        if (timerStatus) timerStatus.textContent = `Sin límite de tiempo`;
       }
 
       updateScoreboardUI(false);
@@ -2450,7 +2354,6 @@
       if (gameState.answeredCurrent) return;
       if (gameState.currentEliminated.includes(index)) return;
 
-      stopTimer();
       const q = QUESTIONS[gameState.currentIndex];
       if (!q) return;
 
@@ -2482,35 +2385,6 @@
 
       showResolvedQuestionState(q, index, false, true);
       updateScoreboardUI(isCorrect);
-      renderLadder();
-      saveAppState();
-    }
-
-    function handleTimeExpired() {
-      if (gameState.answeredCurrent) return;
-      stopTimer();
-
-      const q = QUESTIONS[gameState.currentIndex];
-      if (!q) return;
-
-      const correctDisplayIdx = getDisplayCorrectIndex(gameState.currentIndex);
-      gameState.answeredCurrent = true;
-      gameState.lastSelectedIndex = null;
-      gameState.lastTimedOut = true;
-
-      gameState.history.push({
-        id: q.id,
-        level: q.level,
-        selectedIndex: null,
-        correctIndex: correctDisplayIdx,
-        optionOrder: getOptionOrder(gameState.currentIndex),
-        isCorrect: false,
-        timedOut: true,
-        pointsEarned: 0
-      });
-
-      showResolvedQuestionState(q, null, true, true);
-      updateScoreboardUI(false);
       renderLadder();
       saveAppState();
     }
@@ -2637,7 +2511,6 @@
     }
 
     function finishGame() {
-      stopTimer();
       clearStageEffects();
       gameState.phase = `results`;
       gameState.gamesCompleted += 1;
@@ -2704,72 +2577,6 @@
       const btnHint = document.getElementById(`lifeline-hint`);
       if (btnHint) btnHint.disabled = true;
       saveAppState();
-    }
-
-    // =========================================================================
-    // 7. CIRCULAR 20s TIMER
-    // =========================================================================
-    function startTimer() {
-      stopTimer();
-      timerRemaining = TIMER_DURATION;
-      updateTimerVisuals(timerRemaining);
-
-      const timerStatus = document.getElementById(`timer-status-text`);
-      if (timerStatus) {
-        timerStatus.textContent = `En juego`;
-      }
-
-      const startTs = performance.now();
-      let lastWholeSecond = TIMER_DURATION;
-
-      timerIntervalId = setInterval(() => {
-        const elapsed = (performance.now() - startTs) / 1000;
-        const left = Math.max(0, TIMER_DURATION - elapsed);
-        timerRemaining = left;
-        updateTimerVisuals(left);
-
-        const whole = Math.ceil(left);
-        if (whole < lastWholeSecond && whole > 0) {
-          lastWholeSecond = whole;
-          if (whole <= 10) {
-            playTickSound(whole <= 5);
-          }
-        }
-
-        if (left <= 0) {
-          handleTimeExpired();
-        }
-      }, 80);
-    }
-
-    function stopTimer() {
-      if (timerIntervalId !== null) {
-        clearInterval(timerIntervalId);
-        timerIntervalId = null;
-      }
-    }
-
-    function updateTimerVisuals(secondsLeft) {
-      const arc = document.getElementById(`timer-arc`);
-      const numEl = document.getElementById(`timer-seconds`);
-      const whole = Math.ceil(secondsLeft);
-
-      if (numEl) {
-        numEl.textContent = String(whole);
-        numEl.classList.toggle(`urgent`, whole <= 5);
-      }
-
-      if (arc) {
-        const fraction = Math.max(0, Math.min(1, secondsLeft / TIMER_DURATION));
-        const offset = RING_CIRCUMFERENCE * (1 - fraction);
-        arc.style.strokeDashoffset = String(offset);
-        arc.classList.remove(`warn`, `urgent`);
-        if (whole <= 5) {
-          arc.classList.add(`urgent`);
-        } else if (whole <= 10) {
-          arc.classList.add(`warn`);
-        }
-      }
     }
 
     // =========================================================================
@@ -2928,10 +2735,8 @@
       const maxLevel = computeHighestLevelReached();
       const lifelinesUsed = (gameState.lifeline5050Used ? 1 : 0) + (gameState.lifelineHintUsed ? 1 : 0);
 
-      const playerEl = document.getElementById(`results-player`);
-      if (playerEl) playerEl.textContent = (gameState.playerName ? gameState.playerName + ` · ` : ``) + new Date().toLocaleDateString(`es-419`);
       const printMeta = document.getElementById(`print-meta`);
-      if (printMeta) printMeta.textContent = (gameState.playerName ? `Participante: ` + gameState.playerName + ` · ` : ``) + new Date().toLocaleString(`es-419`);
+      if (printMeta) printMeta.textContent = new Date().toLocaleString(`es-419`);
 
       const rankEl = document.getElementById(`results-rank`);
       if (rankEl) rankEl.textContent = getEvaluatorRank(totalCorrect, maxLevel);
@@ -3013,16 +2818,11 @@
       return (tmp.textContent || ``).replace(/\s+/g, ` `).trim();
     }
 
-    function slugify(text) {
-      return String(text || ``).normalize(`NFD`).replace(/[\u0300-\u036f]/g, ``).replace(/[^a-zA-Z0-9]+/g, `_`).replace(/^_+|_+$/g, ``).toLowerCase();
-    }
-
     function exportFilename(ext) {
       const d = new Date();
       const pad = (n) => String(n).padStart(2, `0`);
       const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-      const who = slugify(gameState.playerName);
-      return `resultado_concurso_valuacion${who ? `_` + who : ``}_${stamp}.${ext}`;
+      return `resultado_concurso_valuacion_${stamp}.${ext}`;
     }
 
     function downloadTextFile(filename, content, mime, withBom) {
@@ -3077,7 +2877,6 @@
         `ESCUELA DE VALUACIÓN MIGUEL CAMACARO`,
         `EL DESAFÍO DEL TASADOR - REPORTE DE DESEMPEÑO`,
         `=============================================`,
-        `Participante: ${gameState.playerName || `(sin nombre)`}`,
         `Fecha: ${new Date().toLocaleString(`es-419`)}`,
         `Rango: ${getEvaluatorRank(totalCorrect, maxLevel)}`,
         `Puntaje total: ${formatPoints(gameState.score)} PTS`,
@@ -3110,10 +2909,10 @@
     }
 
     function exportResultsCSV() {
-      const header = [`Participante`, `Fecha`, `Nivel`, `Pregunta`, `Enunciado`, `Respuesta elegida`, `Respuesta correcta`, `Resultado`, `Puntos obtenidos`, `Puntos posibles`];
+      const header = [`Fecha`, `Nivel`, `Pregunta`, `Enunciado`, `Respuesta elegida`, `Respuesta correcta`, `Resultado`, `Puntos obtenidos`, `Puntos posibles`];
       const fecha = new Date().toLocaleString(`es-419`);
       const rows = collectResultRows().map((r) => [
-        gameState.playerName || ``, fecha, r.level, r.n, r.question,
+        fecha, r.level, r.n, r.question,
         (r.chosenLetter ? r.chosenLetter + `) ` : ``) + r.chosenText,
         (r.correctLetter ? r.correctLetter + `) ` : ``) + r.correctText,
         r.result, r.points, r.maxPoints
@@ -3175,10 +2974,7 @@
       const best = gameState.bestScore;
       const games = gameState.gamesCompleted;
       const snd = gameState.soundEnabled;
-      const keepName = gameState.playerName;
       gameState = defaultState();
-      gameState.playerName = keepName;
-      syncPlayerNameInput();
       gameState.bestScore = best;
       gameState.gamesCompleted = games;
       gameState.soundEnabled = snd;
